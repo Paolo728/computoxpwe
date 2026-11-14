@@ -6,10 +6,10 @@
 import os
 
 from qgis.PyQt.QtCore import Qt, QCoreApplication, QUrl
-from qgis.PyQt.QtGui import QIcon, QPixmap, QDesktopServices
+from qgis.PyQt.QtGui import QIcon, QDesktopServices
 from qgis.PyQt.QtWidgets import (QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget,
                                  QTextBrowser, QProgressBar)
-from qgis.core import Qgis, QgsMapLayerProxyModel, QgsProcessingFeedback
+from qgis.core import QgsProcessingFeedback
 from qgis.gui import QgsFileWidget
 
 CARTELLA = os.path.dirname(os.path.dirname(__file__))
@@ -43,18 +43,13 @@ def apri_guida(ancora=''):
 
 
 def filtro_vettori():
-    try:
-        return Qgis.LayerFilter.VectorLayer
-    except AttributeError:
-        return QgsMapLayerProxyModel.VectorLayer
+    from ..algoritmi.compat import FILTRO_VETTORI
+    return FILTRO_VETTORI
 
 
 def modo_file(salva=True):
-    try:
-        m = QgsFileWidget.StorageMode
-        return m.SaveFile if salva else m.GetFile
-    except AttributeError:
-        return QgsFileWidget.SaveFile if salva else QgsFileWidget.GetFile
+    m = QgsFileWidget.StorageMode
+    return m.SaveFile if salva else m.GetFile
 
 
 STILE = """
@@ -109,14 +104,14 @@ def testata(nome_icona, titolo, sottotitolo):
                    % PROFILO_AUTORE)
     firma.setObjectName('firma')
     firma.setOpenExternalLinks(True)
-    firma.setTextInteractionFlags(Qt.TextBrowserInteraction)
-    firma.setCursor(Qt.PointingHandCursor)
+    firma.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+    firma.setCursor(Qt.CursorShape.PointingHandCursor)
     firma.setToolTip('Paolo Murru su LinkedIn')
-    firma.setAlignment(Qt.AlignRight | Qt.AlignTop)
+    firma.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
     firma.setMinimumWidth(110)
     t.setMinimumWidth(10)
     s.setMinimumWidth(10)
-    h.addWidget(firma, 0, Qt.AlignRight | Qt.AlignTop)
+    h.addWidget(firma, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
     return f
 
 
@@ -125,7 +120,7 @@ def spiegazione(testo):
     lab.setWordWrap(True)
     lab.setProperty('class', 'spiega')
     lab.setStyleSheet('color: palette(dark);')
-    lab.setTextFormat(Qt.RichText)
+    lab.setTextFormat(Qt.TextFormat.RichText)
     lab.setOpenExternalLinks(False)
     return lab
 

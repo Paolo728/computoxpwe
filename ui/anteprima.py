@@ -130,13 +130,13 @@ class AnteprimaComputo(QDialog):
         t.setAlternatingRowColors(True)
         t.setUniformRowHeights(True)
         h = t.header()
-        h.setSectionResizeMode(0, QHeaderView.Stretch)
+        h.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         for c in range(1, 6):
-            h.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+            h.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
         grassetto = QFont()
         grassetto.setBold(True)
         verde = QBrush(QColor(VERDE))
-        destra = int(Qt.AlignRight | Qt.AlignVCenter)
+        destra = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         per_voce = {}
         for r in righe:
@@ -206,8 +206,8 @@ class AnteprimaComputo(QDialog):
         t = QTreeWidget()
         t.setHeaderLabels(['Super Categoria / Categoria', 'Voci', 'Importo'])
         t.setAlternatingRowColors(True)
-        t.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        destra = int(Qt.AlignRight | Qt.AlignVCenter)
+        t.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        destra = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         somme = OrderedDict()
         for x in voci:
             s = somme.setdefault(x['super_cat'] or '(senza Super Categoria)', [0, 0.0, OrderedDict()])
@@ -240,10 +240,10 @@ class AnteprimaComputo(QDialog):
         t.setHeaderLabels(['Codice', 'Descrizione', 'U.m.', 'Prezzo', 'Capitolo', 'Usata'])
         t.setAlternatingRowColors(True)
         t.setRootIsDecorated(False)
-        t.header().setSectionResizeMode(1, QHeaderView.Stretch)
+        t.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         for e in elenco:
             i = QTreeWidgetItem(t, [e['codice'] or '', (e['des_breve'] or '')[:140], e['um'] or '',
                                     euro(e['prezzo']), e['capitolo'] or '',
                                     'sì' if e['codice'] in usate else ''])
-            i.setTextAlignment(3, int(Qt.AlignRight | Qt.AlignVCenter))
+            i.setTextAlignment(3, int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter))
         return t

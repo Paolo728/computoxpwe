@@ -13,17 +13,16 @@ Modello (lo stesso usato in campo per la contabilita' dei contatori):
 import json
 import uuid
 
-from qgis.PyQt.QtCore import QVariant
-from qgis.core import (Qgis, QgsProject, QgsVectorLayer, QgsField, QgsFields, QgsFeature, QgsWkbTypes,
-                       QgsVectorFileWriter, QgsCoordinateReferenceSystem,
-                       QgsCoordinateTransformContext, QgsEditorWidgetSetup, QgsDefaultValue,
-                       QgsRelation, QgsVectorLayerJoinInfo, QgsVectorDataProvider,
-                       QgsFieldConstraints)
+from qgis.core import (QgsWkbTypes, Qgis, QgsProject, QgsVectorLayer, QgsField, QgsFields, QgsFeature, QgsVectorFileWriter,
+                       QgsCoordinateReferenceSystem, QgsCoordinateTransformContext,
+                       QgsEditorWidgetSetup, QgsDefaultValue, QgsRelation,
+                       QgsVectorLayerJoinInfo)
 
 from .comune import leggi_impostazione
 
 CHIAVE = 'ComputoXPWE'
-S, D, I, DT = QVariant.String, QVariant.Double, QVariant.Int, QVariant.Date
+from ..algoritmi import compat as C
+S, D, I, DT = C.TESTO, C.DECIMALE, C.INTERO, C.DATA
 
 # Ordine delle colonne: QGIS calcola i valori automatici nell'ordine delle colonne, quindi la
 # Quantita' (calcolata dalle dimensioni) viene DOPO le dimensioni.
@@ -48,10 +47,10 @@ def _scrivi_tabella(gpkg, nome, campi, righe):
     o = QgsVectorFileWriter.SaveVectorOptions()
     o.driverName = 'GPKG'
     o.layerName = nome
-    o.actionOnExistingFile = QgsVectorFileWriter.CreateOrOverwriteLayer
-    w = QgsVectorFileWriter.create(gpkg, fl, QgsWkbTypes.NoGeometry, QgsCoordinateReferenceSystem(),
+    o.actionOnExistingFile = C.SOVRASCRIVI_LAYER
+    w = QgsVectorFileWriter.create(gpkg, fl, C.WKB_NESSUNA, QgsCoordinateReferenceSystem(),
                                    QgsCoordinateTransformContext(), o)
-    if w.hasError() != QgsVectorFileWriter.NoError:
+    if w.hasError() != C.SCRITTURA_OK:
         raise RuntimeError('Impossibile creare la tabella %s: %s' % (nome, w.errorMessage()))
     for r in righe:
         f = QgsFeature(fl)
@@ -90,12 +89,12 @@ def aggiungi_uuid(lay, campo='UUID'):
     cap = dp.capabilities()
     idx = lay.fields().indexOf(campo)
     if idx < 0:
-        if not cap & QgsVectorDataProvider.AddAttributes:
+        if not cap & C.PUO_AGGIUNGERE_CAMPI:
             raise RuntimeError('Al layer "%s" non si possono aggiungere campi.' % lay.name())
         dp.addAttributes([QgsField(campo, S, len=40)])
         lay.updateFields()
         idx = lay.fields().indexOf(campo)
-    if not cap & QgsVectorDataProvider.ChangeAttributeValues:
+    if not cap & C.PUO_CAMBIARE_VALORI:
         raise RuntimeError('Nel layer "%s" non si possono modificare i valori.' % lay.name())
     modifiche = {}
     for f in lay.getFeatures():
@@ -117,9 +116,9 @@ def _misura_geometrica(strati):
         lay, chiave = st['layer'], st['chiave']
         tipo = QgsWkbTypes.geometryType(lay.wkbType())
         g = "geometry(get_feature('%s', '%s', \"uuid_esec\"))" % (lay.id(), chiave)
-        if tipo == QgsWkbTypes.LineGeometry:
+        if tipo == C.GEOM_LINEA:
             pezzi.append('round(length(%s), 2)' % g)
-        elif tipo == QgsWkbTypes.PolygonGeometry:
+        elif tipo == C.GEOM_POLIGONO:
             pezzi.append('round(area(%s), 2)' % g)
     if not pezzi:
         return None
@@ -181,7 +180,6 @@ def _config_modulo(lay):
 def _campo_virtuale(lay, nome, espr, alias):
     """Campo calcolato (virtuale): sta solo nel progetto, non tocca i dati del layer."""
     from qgis.core import QgsField
-    from qgis.PyQt.QtCore import QVariant
     i = lay.fields().indexOf(nome)
     if i >= 0:
         espressione = (getattr(QgsFields, 'OriginExpression', None),
@@ -190,7 +188,7 @@ def _campo_virtuale(lay, nome, espr, alias):
             return -1          # esiste gia' un campo vero con questo nome: non lo tocchiamo
         lay.updateExpressionField(i, espr)
     else:
-        lay.addExpressionField(espr, QgsField(nome, QVariant.Double, 'double', 20, 2))
+        lay.addExpressionField(espr, QgsField(nome, D, 'double', 20, 2))
         i = lay.fields().indexOf(nome)
     lay.setFieldAlias(i, alias)
     cfg = _config_modulo(lay)
@@ -215,7 +213,7 @@ def _tipo_contenitore(c, riquadro):
 
 
 def _modulo_contabilita(con, colonne_extra, con_super):
-    from qgis.core import (QgsEditFormConfig, QgsAttributeEditorContainer, QgsAttributeEditorField)
+    from qgis.core import (QgsAttributeEditorContainer, QgsAttributeEditorField)
     f_ = con.fields()
     for n_, a in ALIAS.items():
         if f_.indexOf(n_) >= 0:
@@ -224,10 +222,7 @@ def _modulo_contabilita(con, colonne_extra, con_super):
     for n_ in ('Descrizione', 'Um', 'Prezzo', 'Importo'):
         if f_.indexOf(n_) >= 0:
             cfg.setReadOnly(f_.indexOf(n_), True)       # dal prezziario, o calcolato
-    try:
-        cfg.setLayout(Qgis.AttributeFormLayout.DragAndDrop)
-    except (AttributeError, NameError):
-        cfg.setLayout(QgsEditFormConfig.TabLayout)
+    cfg.setLayout(C.MODULO_TRASCINA)
     radice = cfg.invisibleRootContainer()
     radice.clear()
 
@@ -337,13 +332,10 @@ def _sezione_contabilita(lay, rel):
     """Nel modulo dell'elemento: una sola scheda 'Contabilita'' con le lavorazioni e, in basso a
     destra, il totale in euro di tutte le lavorazioni dell'elemento (testo non modificabile).
     Se il modulo e' quello automatico di QGIS, diventa un modulo a schede con gli stessi campi."""
-    from qgis.core import (QgsEditFormConfig, QgsAttributeEditorRelation,
-                           QgsAttributeEditorContainer, QgsAttributeEditorField)
+    from qgis.core import (QgsAttributeEditorRelation, QgsAttributeEditorContainer,
+                           QgsAttributeEditorField)
     cfg = _config_modulo(lay)
-    try:
-        dd_val = Qgis.AttributeFormLayout.DragAndDrop
-    except (AttributeError, NameError):
-        dd_val = QgsEditFormConfig.TabLayout
+    dd_val = C.MODULO_TRASCINA
     radice = cfg.invisibleRootContainer()
     if cfg.layout() != dd_val or not radice.children():
         radice.clear()
@@ -366,23 +358,14 @@ def _sezione_contabilita(lay, rel):
     lay.setEditFormConfig(cfg)
 
 
-FUNZIONE_MODULO = 'computoxpwe_modulo.inizializza'      # registrata dal plugin all'avvio
-FUNZIONI_VECCHIE = ('computoxpwe.ui.modulo.inizializza',)
-
-
 def _funzione_modulo(cfg):
-    """In QGIS il totale si aggiorna subito quando salvi o cambi una lavorazione (funzione Python
-    del plugin). Si imposta solo se il modulo non ha gia' una sua funzione: quella resta.
-    QField e Mergin Maps non usano Python: li' il totale si aggiorna riaprendo l'elemento."""
-    try:
-        env = Qgis.AttributeFormPythonInitCodeSource.Environment
-        nessuna = Qgis.AttributeFormPythonInitCodeSource.NoSource
-    except AttributeError:
-        from qgis.core import QgsEditFormConfig
-        env, nessuna = QgsEditFormConfig.CodeSourceEnvironment, QgsEditFormConfig.CodeSourceNone
-    if cfg.initCodeSource() == nessuna or cfg.initFunction() in (FUNZIONE_MODULO,) + FUNZIONI_VECCHIE:
-        cfg.setInitFunction(FUNZIONE_MODULO)
-        cfg.setInitCodeSource(env)
+    """Le versioni 0.16 - 1.0.3 mettevano nel modulo una funzione Python (QGIS chiedeva di
+    abilitare le macro). Ora il totale si aggiorna senza: se la funzione c'e', si toglie."""
+    from .modulo import _e_nostra
+    if _e_nostra(cfg):
+        cfg.setInitFunction('')
+        cfg.setInitCode('')
+        cfg.setInitCodeSource(C.CODICE_NESSUNO)
 
 
 def prepara_contabilita(gpkg, elenco, strati, colonne_extra=None, super_categorie=None,
@@ -459,7 +442,7 @@ def prepara_contabilita(gpkg, elenco, strati, colonne_extra=None, super_categori
         'Layer': prez.id(), 'LayerName': prez.name(), 'Key': 'fid', 'Value': 'Tariffa',
         'Description': DESCRIZIONE_MENU, 'AllowNull': False, 'OrderByValue': True,
         'UseCompleter': False, 'AllowMulti': False}))
-    con.setFieldConstraint(i_tar, QgsFieldConstraints.ConstraintNotNull)
+    con.setFieldConstraint(i_tar, C.NON_NULLO)
     for n_, col in (('Descrizione', 'Descrizione'), ('Um', 'Um'), ('Prezzo', 'Prezzo')):
         con.setDefaultValueDefinition(f_.indexOf(n_), QgsDefaultValue(
             "attribute(get_feature('%s', 'fid', \"id_tariffa\"), '%s')" % (prez.id(), col), True))

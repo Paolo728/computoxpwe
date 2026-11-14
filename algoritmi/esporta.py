@@ -24,13 +24,13 @@ import os
 import re
 import datetime
 from .sicuro import escape as _esc, formula as _formula_sicura
+from .compat import TIPO_VETTORE
 
 from qgis.core import (
     QgsDistanceArea,
     QgsExpression,
     QgsFeatureRequest,
     QgsProject,
-    QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
@@ -310,14 +310,14 @@ class ComputoXPWEEsporta(QgsProcessingAlgorithm):
     def initAlgorithm(self, config=None):
         E = QgsProcessingParameterExpression
         self.addParameter(QgsProcessingParameterFeatureSource(
-            'INPUT', 'Tabella / layer delle misure', [QgsProcessing.TypeVector]))
+            'INPUT', 'Tabella / layer delle misure', [TIPO_VETTORE]))
         self.addParameter(E('FILTRO', 'Filtro (es. "Stato" NOT LIKE \'Stralciato%\')',
                             parentLayerParameterName='INPUT', optional=True))
         self.addParameter(E('CODICE', 'Codice tariffa (se non usi una tabella regole)',
                             parentLayerParameterName='INPUT', optional=True))
         self.addParameter(QgsProcessingParameterFeatureSource(
             'REGOLE', 'Tabella regole: piu\' voci per ogni elemento (facoltativa)',
-            [QgsProcessing.TypeVector], optional=True))
+            [TIPO_VETTORE], optional=True))
         self.addParameter(E('QUANTITA', 'Quantita (se non usi le dimensioni)',
                             defaultValue='1', parentLayerParameterName='INPUT', optional=True))
         self.addParameter(E('DATA', 'Data della misura (per SAL / periodi)',
@@ -357,7 +357,7 @@ class ComputoXPWEEsporta(QgsProcessingAlgorithm):
                             parentLayerParameterName='INPUT', optional=True))
 
         self.addParameter(QgsProcessingParameterFeatureSource(
-            'PREZZARIO', 'Prezzario (facoltativo)', [QgsProcessing.TypeVector], optional=True))
+            'PREZZARIO', 'Prezzario (facoltativo)', [TIPO_VETTORE], optional=True))
         F = QgsProcessingParameterField
         self.addParameter(F('P_CODICE', 'Prezzario - campo codice',
                             parentLayerParameterName='PREZZARIO', optional=True))

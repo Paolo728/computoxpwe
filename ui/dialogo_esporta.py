@@ -55,7 +55,7 @@ def _pagina(titolo, spiega):
 def _riga(griglia, r, etichetta, widget, aiuto=None):
     lab = QLabel(etichetta)
     lab.setMinimumWidth(170)
-    griglia.addWidget(lab, r, 0, Qt.AlignTop if aiuto else Qt.AlignVCenter)
+    griglia.addWidget(lab, r, 0, Qt.AlignmentFlag.AlignTop if aiuto else Qt.AlignmentFlag.AlignVCenter)
     if aiuto:
         box = QVBoxLayout()
         box.setSpacing(1)
@@ -178,7 +178,7 @@ class DialogoEsporta(QDialog):
         b.clicked.connect(lambda: __import__('qgis.PyQt.QtGui', fromlist=['QDesktopServices'])
                           .QDesktopServices.openUrl(__import__('qgis.PyQt.QtCore', fromlist=['QUrl'])
                           .QUrl.fromLocalFile(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'esempi'))))
-        g.addWidget(b, 1, 1, Qt.AlignLeft)
+        g.addWidget(b, 1, 1, Qt.AlignmentFlag.AlignLeft)
         v.addWidget(self.box_regole)
         self.rb_semplice.toggled.connect(self._aggiorna_visibili)
         v.addStretch(1)
@@ -206,11 +206,11 @@ class DialogoEsporta(QDialog):
         av = QVBoxLayout(self.box_anteprima)
         self.lb_anteprima = QLabel('')
         self.lb_anteprima.setWordWrap(True)
-        self.lb_anteprima.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.lb_anteprima.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         av.addWidget(self.lb_anteprima)
         bt = QPushButton('Aggiorna anteprima')
         bt.clicked.connect(self._anteprima)
-        av.addWidget(bt, 0, Qt.AlignLeft)
+        av.addWidget(bt, 0, Qt.AlignmentFlag.AlignLeft)
         v.addWidget(self.box_anteprima)
         v.addStretch(1)
         self.pile.addWidget(self._scorre(w))
@@ -325,15 +325,15 @@ class DialogoEsporta(QDialog):
     def _scorre(self, w):
         s = QScrollArea()
         s.setWidgetResizable(True)
-        s.setFrameShape(QScrollArea.NoFrame)
-        s.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        s.setFrameShape(QScrollArea.Shape.NoFrame)
+        s.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         s.setWidget(w)
         return s
 
     def _espressione(self):
         e = QgsFieldExpressionWidget()
         e.setAllowEmptyFieldName(True)
-        e.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        e.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._espr.append(e)
         return e
 
@@ -528,8 +528,8 @@ class DialogoEsporta(QDialog):
                             ('campi' if self.rb_campi.isChecked() else 'nessuno'),
              'prezzario': lay(self.cb_prezzario),
              'campi_prezzario': {k: c.currentField() for k, c in self.pf.items()},
-             'usa_dal': self.ck_dal.isChecked(), 'dal': self.de_dal.date().toString(Qt.ISODate),
-             'usa_al': self.ck_al.isChecked(), 'al': self.de_al.date().toString(Qt.ISODate),
+             'usa_dal': self.ck_dal.isChecked(), 'dal': self.de_dal.date().toString(Qt.DateFormat.ISODate),
+             'usa_al': self.ck_al.isChecked(), 'al': self.de_al.date().toString(Qt.DateFormat.ISODate),
              'data_nel_testo': self.ck_data_testo.isChecked(),
              'data_in_misura': self.ck_data_misura.isChecked(),
              'file': self.fw.filePath(), 'oggetto': self.le_oggetto.text(),
@@ -573,9 +573,9 @@ class DialogoEsporta(QDialog):
         self.ck_dal.setChecked(d.get('usa_dal', False))
         self.ck_al.setChecked(d.get('usa_al', False))
         if d.get('dal'):
-            self.de_dal.setDate(QDate.fromString(d['dal'], Qt.ISODate))
+            self.de_dal.setDate(QDate.fromString(d['dal'], Qt.DateFormat.ISODate))
         if d.get('al'):
-            self.de_al.setDate(QDate.fromString(d['al'], Qt.ISODate))
+            self.de_al.setDate(QDate.fromString(d['al'], Qt.DateFormat.ISODate))
         self.ck_data_testo.setChecked(d.get('data_nel_testo', True))
         self.ck_data_misura.setChecked(d.get('data_in_misura', d.get('data_in_' + 'primus', True)))
         if d.get('file'):
@@ -637,7 +637,7 @@ class DialogoEsporta(QDialog):
             return
         nome = self.cb_profili.currentText()
         if QMessageBox.question(self, 'Elimina profilo', 'Eliminare il profilo "%s"?' % nome) \
-                != QMessageBox.Yes:
+                != QMessageBox.StandardButton.Yes:
             return
         p = self._profili()
         p.pop(nome, None)
@@ -652,7 +652,8 @@ class DialogoEsporta(QDialog):
         if not self.fw.filePath().strip():
             raise ValueError('Scegli dove salvare il file (passo 6).')
         src = QgsProcessingFeatureSourceDefinition(lay.id(), True) if self.ck_selez.isChecked() else lay
-        rv = lambda w_: _valore_mostrato(w_.expression(), lay)
+        def rv(w_):
+            return _valore_mostrato(w_.expression(), lay)
         p = {'INPUT': src, 'FILTRO': self.ex_filtro.expression(),
              'GRUPPO1': rv(self.ex_g1), 'GRUPPO2': rv(self.ex_g2),
              'GRUPPO3': rv(self.ex_g3), 'TESTO': self.ex_testo.expression(),
@@ -725,7 +726,7 @@ class DialogoEsporta(QDialog):
                 'Non hai indicato il "Testo della riga di misura" (passo 3).\n\n'
                 'Nel computo le misure non diranno a quale elemento si riferiscono '
                 '(comune, comizio, idrante…).\n\nVuoi tornare al passo 3 per compilarlo?')
-            if r == QMessageBox.Yes:
+            if r == QMessageBox.StandardButton.Yes:
                 self.passi.setCurrentRow(2)
                 return
         import processing
@@ -758,7 +759,7 @@ class DialogoEsporta(QDialog):
                                'Ecco cosa troverai nel programma di computo: controlla prima di salvare',
                                'Salva il computo', 'icon_esporta.svg', self)
         self.anteprima = dlg
-        if dlg.exec_() != QDialog.Accepted:
+        if dlg.exec() != QDialog.DialogCode.Accepted:
             self.registro.info('Anteprima chiusa: nessun file salvato. Correggi le impostazioni '
                                'e premi di nuovo "Anteprima e salva".')
             return

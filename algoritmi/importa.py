@@ -18,17 +18,16 @@ import re
 import datetime
 from .sicuro import leggi_xml, formula as _formula_sicura
 
-from qgis.PyQt.QtCore import QVariant, QDate
+from qgis.PyQt.QtCore import QDate
+from .compat import TESTO, DECIMALE, INTERO, DATA, WKB_NESSUNA, INSERIMENTO_VELOCE
 from qgis.core import (
     QgsFeature,
-    QgsFeatureSink,
     QgsField,
     QgsFields,
     QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterFeatureSink,
     QgsProcessingParameterFile,
-    QgsWkbTypes,
     QgsCoordinateReferenceSystem,
 )
 
@@ -155,7 +154,7 @@ def leggi_xpwe(percorso):
 # ---------------------------------------------------------------------
 #  ALGORITMO QGIS
 # ---------------------------------------------------------------------
-S, D, I, DT = QVariant.String, QVariant.Double, QVariant.Int, QVariant.Date
+S, D, I, DT = TESTO, DECIMALE, INTERO, DATA
 CAMPI = {
     'ELENCO': [('codice', S), ('articolo', S), ('des_breve', S), ('descrizione', S),
                ('um', S), ('prezzo', D), ('super_cap', S), ('capitolo', S), ('sub_cap', S)],
@@ -228,7 +227,7 @@ class ComputoXPWEImporta(QgsProcessingAlgorithm):
             for nome, tipo in CAMPI[chiave]:
                 fields.append(QgsField(nome, tipo))
             sink, dest = self.parameterAsSink(parameters, chiave, context, fields,
-                                              QgsWkbTypes.NoGeometry,
+                                              WKB_NESSUNA,
                                               QgsCoordinateReferenceSystem())
             if sink is None:
                 continue
@@ -241,7 +240,7 @@ class ComputoXPWEImporta(QgsProcessingAlgorithm):
                         v = QDate(v.year, v.month, v.day)
                     attr.append(v)
                 f.setAttributes(attr)
-                sink.addFeature(f, QgsFeatureSink.FastInsert)
+                sink.addFeature(f, INSERIMENTO_VELOCE)
             risultati[chiave] = dest
 
         totale = sum(v['importo'] for v in voci)

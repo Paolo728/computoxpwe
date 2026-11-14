@@ -1,13 +1,14 @@
 [general]
 name=ComputoXPWE
 qgisMinimumVersion=3.22
+qgisMaximumVersion=4.99
 description=Bills of quantities and works accounting between QGIS and estimating software (XPWE format) / Computi metrici e contabilita' lavori tra QGIS e i programmi di computo (formato XPWE)
 about=Designed for works accounting done directly on site, on linear infrastructure (canals, pipelines, roads, networks) and point assets (hydrants, manholes, poles). It is meant to be paired with a GIS project of the works, loaded and synchronised in the field with QField, Mergin Maps or QGIS on a tablet: the measurements taken on site, feature by feature, reach the XPWE estimate without being copied by hand.
     ComputoXPWE connects QGIS with Italian estimating and works-accounting software through the XPWE exchange format (read and written by several estimating programs). Every GIS feature becomes a measurement line: quantities from fields or expressions ($length, $area), dimensions (equal parts x length x width x height/weight), grouping in super-categories / categories / sub-categories, price list from a table, several items per feature through a rules table, progress-payment periods (SAL) by measurement date. It imports XPWE estimates into QGIS and prepares a field-ready accounting table linked by UUID to one or more layers (lines, points, polygons), usable offline in QField or Mergin Maps, with lengths and areas proposed from the map. A viewer shows quantities and amounts by period and group, compares them item by item with the design estimate (progress bars, remaining amounts) and finds the features on the map. Calculations follow the usual estimating-software rounding rules. It brings measurements into the accounting software; it does not replace it.
     Pensato per la contabilita' lavori fatta direttamente in cantiere, su infrastrutture lineari (canali, condotte, strade, reti) e puntuali (idranti, pozzetti, pali). Va abbinato a un progetto GIS di gestione dell'opera, pensato per essere caricato e sincronizzato in campo con QField, Mergin Maps o QGIS su tablet: le misure prese in cantiere, elemento per elemento, arrivano nel computo XPWE senza essere ricopiate.
     ComputoXPWE collega QGIS ai programmi di computo e contabilita' lavori tramite il formato di scambio XPWE (letto e scritto da diversi programmi di computo). Ogni elemento GIS diventa una riga di misura; importa i computi XPWE; prepara la contabilita' da fare in campo (QField, Mergin Maps) collegata agli elementi con UUID, su uno o piu' layer; visualizzatore della contabilita' collegato alla mappa, con il confronto voce per voce tra progetto e contabilizzato; SAL per periodo.
     Autore / Author: <a href='https://www.linkedin.com/in/paolo-murru/'>Paolo Murru</a> (LinkedIn)
-version=1.0.1
+version=1.0.4
 author=Paolo Murru
 email=murrupaolo.pm@gmail.com
 tracker=https://github.com/Paolo728/computoxpwe/issues
@@ -19,7 +20,10 @@ icon=icon.svg
 experimental=True
 deprecated=False
 hasProcessingProvider=yes
-changelog=1.0.1 Versione di prova pubblica (sperimentale): formule calcolate senza eval, lettura dei file XPWE con il lettore XML di Qt (senza entita esterne), gestione degli errori piu precisa; controllo di sicurezza superato
+changelog=1.0.4 Versione di prova pubblica (sperimentale): il totale delle lavorazioni si aggiorna senza codice Python nel progetto, quindi QGIS non chiede piu di abilitare le macro; i progetti preparati con le versioni precedenti vengono ripuliti all'apertura (anche dopo che QGIS ha riscritto la funzione salvando il progetto)
+    1.0.3 Tentativo di correzione delle macro (sostituito dalla 1.0.4)
+    1.0.2 Versione di prova pubblica (sperimentale): compatibile con QGIS 4 (Qt6) oltre che con QGIS 3; codice ripulito (controlli di stile superati)
+    1.0.1 Versione di prova pubblica (sperimentale): formule calcolate senza eval, lettura dei file XPWE con il lettore XML di Qt (senza entita esterne), gestione degli errori piu precisa; controllo di sicurezza superato
     1.0 Versione di prova pubblica (sperimentale): testi neutrali sul formato XPWE, collegamento all'autore nelle finestre e nella descrizione, repository GitHub, guida aggiornata
     0.16.1 Corretto l'avviso "funzione init di python non trovata" all'apertura degli elementi: il plugin registra la funzione all'avvio di QGIS
     0.16 Quarto pulsante Confronto progetto / contabilita (finestra dedicata, il visualizzatore torna solo contabilita); totale dell'elemento nella scheda Contabilita in basso a destra, aggiornato subito in QGIS quando salvi una lavorazione; il plugin non cambia piu le impostazioni delle altre schede del modulo (QGIS le perdeva quando si modificava il modulo da codice)

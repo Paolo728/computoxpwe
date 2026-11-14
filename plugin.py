@@ -6,7 +6,10 @@ import os
 
 from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtGui import QIcon, QDesktopServices
-from qgis.PyQt.QtWidgets import QAction
+try:                                  # Qt6 (QGIS 4): QAction sta in QtGui
+    from qgis.PyQt.QtGui import QAction
+except ImportError:                   # Qt5 (QGIS 3)
+    from qgis.PyQt.QtWidgets import QAction
 from qgis.core import QgsApplication
 
 from .provider import ComputoXPWEProvider
@@ -22,14 +25,17 @@ def registra_funzione_modulo():
         import __main__
         from .ui import modulo
         __main__.computoxpwe_modulo = modulo
+        import sys
+        sys.modules['computoxpwe_modulo'] = modulo   # 'from computoxpwe_modulo import ...'
         # contabilita' preparate con la 0.16, che usavano il nome lungo
         if not hasattr(__main__, 'computoxpwe'):
             import importlib
             __main__.computoxpwe = importlib.import_module(__name__.split('.')[0])
     except Exception as err:
-        from qgis.core import QgsMessageLog, Qgis
+        from qgis.core import QgsMessageLog
+        from .algoritmi.compat import AVVISO
         QgsMessageLog.logMessage('Funzione del modulo non registrata: %s' % err,
-                                 'ComputoXPWE', Qgis.Warning)
+                                 'ComputoXPWE', AVVISO)
 
 
 class ComputoXPWEPlugin:
@@ -48,6 +54,14 @@ class ComputoXPWEPlugin:
     def initGui(self):
         self.initProcessing()
         registra_funzione_modulo()
+        # totale delle lavorazioni aggiornato subito nei moduli, senza codice nel progetto
+        from .ui.modulo import AggiornaTotali, togli_funzione_dai_progetti
+        from qgis.core import QgsProject
+        self.totali = AggiornaTotali()
+        self._pulisci = togli_funzione_dai_progetti
+        QgsProject.instance().readProject.connect(self._progetto_aperto)
+        QgsProject.instance().relationManager().changed.connect(self.totali.collega)
+        self._progetto_aperto()
         icona = QIcon(os.path.join(CARTELLA, 'icon.svg'))
         self.toolbar = self.iface.addToolBar('ComputoXPWE')
         self.toolbar.setObjectName('ComputoXPWEToolbar')
@@ -84,6 +98,29 @@ class ComputoXPWEPlugin:
         if self.provider is not None:
             QgsApplication.processingRegistry().removeProvider(self.provider)
             self.provider = None
+        from qgis.core import QgsProject
+        for sig, slot in ((QgsProject.instance().readProject, self._progetto_aperto),
+                          (QgsProject.instance().relationManager().changed,
+                           getattr(getattr(self, 'totali', None), 'collega', None))):
+            try:
+                if slot is not None:
+                    sig.disconnect(slot)
+            except (TypeError, RuntimeError):
+                pass
+        if getattr(self, 'totali', None) is not None:
+            self.totali.scollega()
+            self.totali = None
+
+    def _progetto_aperto(self, *_):
+        """Progetti preparati con le versioni 0.16 - 1.0.2: toglie la funzione Python dai moduli,
+        cosi' QGIS non chiede piu' di abilitare le macro."""
+        try:
+            self._pulisci()
+            self.totali.collega()
+        except Exception as err:
+            from qgis.core import QgsMessageLog
+            from .algoritmi.compat import AVVISO
+            QgsMessageLog.logMessage('Pulizia dei moduli non riuscita: %s' % err, 'ComputoXPWE', AVVISO)
 
     # -------------------------------------------------------------
     def _apri_algoritmo(self, nome):

@@ -19,7 +19,7 @@ from qgis.PyQt.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                                  QSizePolicy, QApplication)
 from qgis.core import (QgsProject, QgsCsException, QgsExpression, QgsExpressionContext,
                        QgsExpressionContextUtils, QgsFeatureRequest, QgsApplication,
-                       QgsVectorLayer, QgsWkbTypes)
+                       QgsVectorLayer)
 from qgis.gui import QgsMapLayerComboBox, QgsFieldExpressionWidget, QgsFieldComboBox, QgsCheckableComboBox
 
 from .confronto import PannelloConfronto, campi_progetto
@@ -30,7 +30,7 @@ CHIAVE = 'ComputoXPWE'
 COLONNE = ['Gruppo / voce / misura', 'Data', 'U.m.', 'Quantità', 'Prezzo', 'Importo',
            'Misure', 'Elementi']
 C_NOME, C_DATA, C_UM, C_Q, C_P, C_IMP, C_N, C_EL = range(8)
-RUOLO = Qt.UserRole + 1
+RUOLO = Qt.ItemDataRole.UserRole + 1
 
 
 def euro(x):
@@ -63,7 +63,7 @@ class DialogoVisualizza(QDialog):
         self.setWindowIcon(icona('icon_confronto.svg' if confronto else 'icon_visualizza.svg'))
         self.setStyleSheet(STILE)
         self.resize(1260, 780)
-        self.setWindowFlags(self.windowFlags() | Qt.WindowMinMaxButtonsHint)
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint)
         self._espr_m = []
         self._espr_e = []
         self._cache_fmt = {}
@@ -83,7 +83,7 @@ class DialogoVisualizza(QDialog):
             root.addWidget(testata('icon_visualizza.svg', 'Visualizzatore contabilità',
                                    'Quantità e importi per periodo e per gruppo, collegati alla mappa'))
 
-        sp = QSplitter(Qt.Horizontal)
+        sp = QSplitter(Qt.Orientation.Horizontal)
         sp.addWidget(self._pannello_sinistro())
         self.pannello_contabilita = self._pannello_risultati()
         self.confronto = PannelloConfronto(self)
@@ -131,8 +131,8 @@ class DialogoVisualizza(QDialog):
     def _scorre(self, w):
         s = QScrollArea()
         s.setWidgetResizable(True)
-        s.setFrameShape(QScrollArea.NoFrame)
-        s.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        s.setFrameShape(QScrollArea.Shape.NoFrame)
+        s.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         s.setWidget(w)
         return s
 
@@ -172,7 +172,7 @@ class DialogoVisualizza(QDialog):
         self.cb_liv = []
         for i in range(3):
             c = QComboBox()
-            c.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            c.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             c.setMinimumContentsLength(10)
             self.cb_liv.append(c)
             _riga(g, i, 'Livello %d' % (i + 1), c)
@@ -301,14 +301,14 @@ class DialogoVisualizza(QDialog):
         b = QPushButton('Riconosci di nuovo i campi')
         b.setToolTip('Prova a compilare da solo i campi in base ai nomi delle colonne')
         b.clicked.connect(lambda: self._indovina(forza=True))
-        v.addWidget(b, 0, Qt.AlignLeft)
+        v.addWidget(b, 0, Qt.AlignmentFlag.AlignLeft)
         v.addStretch(1)
         return self._scorre(w)
 
     def _espr(self, lista):
         e = QgsFieldExpressionWidget()
         e.setAllowEmptyFieldName(True)
-        e.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        e.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         lista.append(e)
         return e
 
@@ -355,12 +355,12 @@ class DialogoVisualizza(QDialog):
         t.setHeaderLabels(COLONNE)
         t.setAlternatingRowColors(True)
         t.setUniformRowHeights(True)
-        t.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        t.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         hd = t.header()
         hd.setStretchLastSection(False)
-        hd.setSectionResizeMode(C_NOME, QHeaderView.Stretch)
+        hd.setSectionResizeMode(C_NOME, QHeaderView.ResizeMode.Stretch)
         for c in range(1, len(COLONNE)):
-            hd.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+            hd.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
         t.itemDoubleClicked.connect(lambda *_: self.trova())
         t.itemSelectionChanged.connect(self._selezione_albero)
         self.albero = t
@@ -506,7 +506,7 @@ class DialogoVisualizza(QDialog):
         self.cc_altri.clear()
         for lay in sorted(QgsProject.instance().mapLayers().values(), key=lambda l_: l_.name().lower()):
             if isinstance(lay, QgsVectorLayer) and lay.isSpatial() and lay not in (e, m):
-                self.cc_altri.addItemWithCheckState(lay.name(), Qt.Checked if lay.name() in prima else Qt.Unchecked)
+                self.cc_altri.addItemWithCheckState(lay.name(), Qt.CheckState.Checked if lay.name() in prima else Qt.CheckState.Unchecked)
         self.cc_altri.blockSignals(False)
 
     def _collega_selezione(self):
@@ -576,7 +576,8 @@ class DialogoVisualizza(QDialog):
             metti(w_, '"%s"' % c if c else None)
         d = None
         for f in m.fields():
-            if f.type() in (14, 16) or f.typeName().lower() in ('date', 'datetime'):
+            tipo_f = getattr(f.type(), 'value', f.type())     # Qt6: enum, Qt5: numero
+            if tipo_f in (14, 16) or f.typeName().lower() in ('date', 'datetime'):
                 d = f.name()
                 break
         d = d or campo('data')
@@ -651,8 +652,8 @@ class DialogoVisualizza(QDialog):
              'progetto': nome(self.cb_progetto),
              'progetto_id': self.cb_progetto.currentLayer().id() if self.cb_progetto.currentLayer() else '',
              'singole': self.ck_misure.isChecked(),
-             'usa_dal': self.ck_dal.isChecked(), 'dal': self.de_dal.date().toString(Qt.ISODate),
-             'usa_al': self.ck_al.isChecked(), 'al': self.de_al.date().toString(Qt.ISODate)}
+             'usa_dal': self.ck_dal.isChecked(), 'dal': self.de_dal.date().toString(Qt.DateFormat.ISODate),
+             'usa_al': self.ck_al.isChecked(), 'al': self.de_al.date().toString(Qt.DateFormat.ISODate)}
         for k, w_ in self._mappa_espr().items():
             d[k] = w_.expression()
         return d
@@ -697,9 +698,9 @@ class DialogoVisualizza(QDialog):
         self.ck_dal.setChecked(d.get('usa_dal', False))
         self.ck_al.setChecked(d.get('usa_al', False))
         if d.get('dal'):
-            self.de_dal.setDate(QDate.fromString(d['dal'], Qt.ISODate))
+            self.de_dal.setDate(QDate.fromString(d['dal'], Qt.DateFormat.ISODate))
         if d.get('al'):
-            self.de_al.setDate(QDate.fromString(d['al'], Qt.ISODate))
+            self.de_al.setDate(QDate.fromString(d['al'], Qt.DateFormat.ISODate))
         self._stato_date()
         self._stato_link()
 
@@ -902,7 +903,7 @@ class DialogoVisualizza(QDialog):
 
     # ================================================================ albero
     def aggiorna(self):
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             dati, st, livelli = self.leggi()
         except ValueError as err:
@@ -947,7 +948,7 @@ class DialogoVisualizza(QDialog):
         grassetto = QFont()
         grassetto.setBold(True)
         verde = QBrush(QColor(VERDE))
-        destra = int(Qt.AlignRight | Qt.AlignVCenter)
+        destra = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         singole = self.ck_misure.isChecked()
 
         def etichetta(liv, val):

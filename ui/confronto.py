@@ -16,7 +16,7 @@ from qgis.PyQt.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QCom
                                  QStyle)
 from qgis.core import QgsProject
 
-from .comune import VERDE, VERDE_SCURO
+from .comune import VERDE
 from ..algoritmi.esporta import _nat, _r, _float
 
 ARANCIO = '#d9822b'
@@ -24,8 +24,8 @@ ROSSO = '#c0392b'
 COLONNE = ['Voce / gruppo', 'Avanzamento', 'Progetto €', 'Contabilizzato €', 'Residuo €', 'U.m.',
            'Q. progetto', 'Q. contabilizzata']
 K_NOME, K_AV, K_IP, K_IC, K_RES, K_UM, K_QP, K_QC = range(8)
-RUOLO = Qt.UserRole + 1
-RUOLO_TIPO = Qt.UserRole + 2
+RUOLO = Qt.ItemDataRole.UserRole + 1
+RUOLO_TIPO = Qt.ItemDataRole.UserRole + 2
 
 SENZA_GRUPPO = '(senza gruppo)'
 
@@ -208,7 +208,7 @@ class BarraDelegate(QStyledItemDelegate):
     def paint(self, painter, option, index):
         valore = index.data(RUOLO)
         tipo = index.data(RUOLO_TIPO)
-        if option.state & QStyle.State_Selected:
+        if option.state & QStyle.StateFlag.State_Selected:
             painter.fillRect(option.rect, option.palette.highlight())
         if tipo == 'fuori':
             painter.save()
@@ -216,16 +216,16 @@ class BarraDelegate(QStyledItemDelegate):
             f = QFont(option.font)
             f.setItalic(True)
             painter.setFont(f)
-            painter.drawText(option.rect.adjusted(6, 0, -6, 0), Qt.AlignVCenter | Qt.AlignLeft,
+            painter.drawText(option.rect.adjusted(6, 0, -6, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
                              'fuori progetto')
             painter.restore()
             return
         if valore is None:
             return
         painter.save()
-        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = QRectF(option.rect.adjusted(6, 5, -60, -5))
-        painter.setPen(Qt.NoPen)
+        painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor('#e3e6dc'))
         painter.drawRoundedRect(r, 3, 3)
         quota = max(0.0, min(valore, 1.0))
@@ -235,7 +235,7 @@ class BarraDelegate(QStyledItemDelegate):
             painter.setBrush(QColor(ARANCIO if valore > 1.00005 else VERDE))
             painter.drawRoundedRect(piena, 3, 3)
         painter.setPen(QPen(QColor(ARANCIO if valore > 1.00005 else '#333333')))
-        painter.drawText(option.rect.adjusted(0, 0, -6, 0), Qt.AlignVCenter | Qt.AlignRight,
+        painter.drawText(option.rect.adjusted(0, 0, -6, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight,
                          '%d %%' % round(valore * 100))
         painter.restore()
 
@@ -260,9 +260,9 @@ class BarraTotale(QWidget):
 
     def paintEvent(self, ev):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = QRectF(self.rect().adjusted(0, 1, -1, -1))
-        p.setPen(Qt.NoPen)
+        p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor('#e3e6dc'))
         p.drawRoundedRect(r, 5, 5)
         if self.valore:
@@ -338,17 +338,17 @@ class PannelloConfronto(QWidget):
         t.setHeaderLabels(COLONNE)
         t.setAlternatingRowColors(True)
         t.setUniformRowHeights(True)
-        t.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        t.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         t.setItemDelegateForColumn(K_AV, BarraDelegate(t))
         hd = t.header()
         hd.setStretchLastSection(True)
         hd.setMinimumSectionSize(40)
-        hd.setSectionResizeMode(K_NOME, QHeaderView.Interactive)
+        hd.setSectionResizeMode(K_NOME, QHeaderView.ResizeMode.Interactive)
         hd.resizeSection(K_NOME, 250)
-        hd.setSectionResizeMode(K_AV, QHeaderView.Fixed)
+        hd.setSectionResizeMode(K_AV, QHeaderView.ResizeMode.Fixed)
         hd.resizeSection(K_AV, 150)
         for c in range(2, len(COLONNE) - 1):
-            hd.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+            hd.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
         t.itemDoubleClicked.connect(lambda *_: self.trova())
         t.itemSelectionChanged.connect(
             lambda: self.bt_trova.setEnabled(bool(self.albero.selectedItems())))
@@ -393,7 +393,7 @@ class PannelloConfronto(QWidget):
         per_gruppo = self.cb_per.currentData() == 'gruppo'
         self.cb_per.setItemData(1, 'Raggruppa per il Gruppo scelto nella scheda Vista (%s) e per '
                                 'Super Categoria del computo di progetto' % (nome_liv or 'nessuno'),
-                                Qt.ToolTipRole)
+                                Qt.ItemDataRole.ToolTipRole)
         if lay is None:
             self._azzera('Scegli il computo di progetto nella scheda "Origine dei dati" '
                          '(la tabella "Voci di computo" creata dall\'importazione).')
@@ -421,7 +421,7 @@ class PannelloConfronto(QWidget):
 
     # ---------------------------------------------------------------- albero
     def _riga(self, padre, testo, um, v, grassetto):
-        destra = int(Qt.AlignRight | Qt.AlignVCenter)
+        destra = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         testi = [''] * len(COLONNE)
         testi[K_NOME] = testo
         testi[K_UM] = um or ''

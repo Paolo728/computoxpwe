@@ -96,7 +96,7 @@ def leggi_xml(percorso):
     testo = []
     while not r.atEnd():
         t = r.readNext()
-        if t == QXmlStreamReader.StartElement:
+        if t == QXmlStreamReader.TokenType.StartElement:
             attr = {a.name(): a.value() for a in r.attributes()}
             n = Nodo(r.name(), attr)
             if pila:
@@ -105,14 +105,14 @@ def leggi_xml(percorso):
                 radice = n
             pila.append(n)
             testo = []
-        elif t in (QXmlStreamReader.Characters,):
+        elif t in (QXmlStreamReader.TokenType.Characters,):
             testo.append(r.text())
-        elif t == QXmlStreamReader.EndElement:
+        elif t == QXmlStreamReader.TokenType.EndElement:
             n = pila.pop()
             if not n.figli:
                 n.text = ''.join(testo)
             testo = []
-        elif t == QXmlStreamReader.EntityReference:
+        elif t == QXmlStreamReader.TokenType.EntityReference:
             raise ValueError('Il file contiene riferimenti a entita\' non ammessi.')
     if r.hasError():
         raise ValueError('File XML non valido: %s (riga %d)' % (r.errorString(), r.lineNumber()))

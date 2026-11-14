@@ -9,7 +9,7 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
                                  QPushButton, QRadioButton, QButtonGroup, QCheckBox, QWidget,
                                  QMessageBox, QFrame, QGroupBox, QComboBox, QScrollArea, QLineEdit,
-                                 QTableWidget, QHeaderView, QCheckBox)
+                                 QTableWidget, QHeaderView)
 from qgis.core import QgsProject, QgsProcessingContext, QgsVectorLayer
 from qgis.gui import QgsFileWidget, QgsMapLayerComboBox, QgsFieldComboBox, QgsCheckableComboBox
 
@@ -121,8 +121,8 @@ class DialogoImporta(QDialog):
                                                   'Campi da vedere',
                                                   'Super Categoria nel computo'])
         hd = self.tab_layer.horizontalHeader()
-        for c, modo in enumerate((QHeaderView.Stretch, QHeaderView.ResizeToContents,
-                                  QHeaderView.Stretch, QHeaderView.Stretch)):
+        for c, modo in enumerate((QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.ResizeToContents,
+                                  QHeaderView.ResizeMode.Stretch, QHeaderView.ResizeMode.Stretch)):
             hd.setSectionResizeMode(c, modo)
         self.tab_layer.verticalHeader().setVisible(False)
         self.tab_layer.setMinimumHeight(110)
@@ -161,8 +161,8 @@ class DialogoImporta(QDialog):
         v.addWidget(self.registro, 1)
         scorre = QScrollArea()
         scorre.setWidgetResizable(True)
-        scorre.setFrameShape(QScrollArea.NoFrame)
-        scorre.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scorre.setFrameShape(QScrollArea.Shape.NoFrame)
+        scorre.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scorre.setWidget(corpo)
         root.addWidget(scorre, 1)
 
@@ -227,7 +227,7 @@ class DialogoImporta(QDialog):
         for n in nomi:
             if n.lower() in ('fid', 'uuid'):
                 continue
-            riga['campi'].addItemWithCheckState(n, Qt.Checked if n in prop else Qt.Unchecked)
+            riga['campi'].addItemWithCheckState(n, Qt.CheckState.Checked if n in prop else Qt.CheckState.Unchecked)
         riga['chiave'].setField(next((n for n in nomi if n.lower() == 'uuid'), ''))
         for n in nomi:
             if n.lower() not in ('fid', 'uuid'):
@@ -271,7 +271,7 @@ class DialogoImporta(QDialog):
             QMessageBox.warning(self, 'File non leggibile', 'Il file non sembra un computo XPWE valido: %s' % err)
             return
         self.anteprima = dlg
-        if dlg.exec_() != QDialog.Accepted:
+        if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         if self.box_cont.isChecked():
             strati = self.strati()
@@ -287,7 +287,7 @@ class DialogoImporta(QDialog):
                         self, 'Aggiungere il campo UUID?',
                         'Ai layer seguenti verrà aggiunto il campo "UUID", compilato su tutti gli '
                         'elementi e automatico per quelli nuovi:\n\n  ' + '\n  '.join(senza) +
-                        '\n\nProcedere?') != QMessageBox.Yes:
+                        '\n\nProcedere?') != QMessageBox.StandardButton.Yes:
                     return
         gpkg = self.fw_gpkg.filePath() if self.rb_gpkg.isChecked() else ''
         if self.rb_gpkg.isChecked():
@@ -316,7 +316,7 @@ class DialogoImporta(QDialog):
                             self, 'Tabelle già presenti',
                             'Nel GeoPackage ci sono già queste tabelle, che verranno sostituite:\n\n  '
                             + '\n  '.join(presenti) + '\n\nLe altre tabelle restano come sono. '
-                            'Continuare?') != QMessageBox.Yes:
+                            'Continuare?') != QMessageBox.StandardButton.Yes:
                         return
         nomi = {'ELENCO': 'elenco_prezzi', 'VOCI': 'voci_computo', 'RIGHE': 'righe_misura'}
         p = {'XPWE': xpwe}
