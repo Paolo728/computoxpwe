@@ -23,7 +23,7 @@ Versione 0.5 - tabella regole (piu' voci per elemento), formule nelle dimensioni
 import os
 import re
 import datetime
-from xml.sax.saxutils import escape as _esc
+from .sicuro import escape as _esc, formula as _formula_sicura
 
 from qgis.core import (
     QgsDistanceArea,
@@ -88,10 +88,7 @@ def _formula(t):
     s = str(t).strip().replace(' ', '')
     if not s or not _ARIT.match(s):
         return None
-    try:
-        return float(eval(s.replace(',', '.'), {'__builtins__': {}}, {}))
-    except Exception:
-        return None
+    return _formula_sicura(s)
 
 
 def _r(x, n=2):
@@ -710,6 +707,7 @@ class ComputoXPWEEsporta(QgsProcessingAlgorithm):
                 if not QDesktopServices.openUrl(QUrl.fromLocalFile(self._out)):
                     feedback.pushInfo('Non riesco ad aprire il file automaticamente: '
                                       'aprilo dal programma di computo (File > Apri).')
-            except Exception:
-                pass
+            except Exception as err:   # aprire il file e' solo una comodita'
+                feedback.pushInfo('Apertura automatica non riuscita (%s): apri il file dal '
+                                  'programma di computo.' % err)
         return {'OUTPUT': getattr(self, '_out', None)}

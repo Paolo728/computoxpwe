@@ -26,8 +26,10 @@ def registra_funzione_modulo():
         if not hasattr(__main__, 'computoxpwe'):
             import importlib
             __main__.computoxpwe = importlib.import_module(__name__.split('.')[0])
-    except Exception:
-        pass
+    except Exception as err:
+        from qgis.core import QgsMessageLog, Qgis
+        QgsMessageLog.logMessage('Funzione del modulo non registrata: %s' % err,
+                                 'ComputoXPWE', Qgis.Warning)
 
 
 class ComputoXPWEPlugin:

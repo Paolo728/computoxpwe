@@ -16,7 +16,7 @@ Versione 0.4
 """
 import re
 import datetime
-import xml.etree.ElementTree as ET
+from .sicuro import leggi_xml, formula as _formula_sicura
 
 from qgis.PyQt.QtCore import QVariant, QDate
 from qgis.core import (
@@ -50,10 +50,7 @@ def _num(t):
     except ValueError:
         pass
     if _ARIT.match(s):
-        try:
-            return float(eval(s.replace(',', '.'), {'__builtins__': {}}, {}))
-        except Exception:
-            return None
+        return _formula_sicura(s)
     return None
 
 
@@ -73,7 +70,7 @@ def _data(t):
 
 
 def leggi_xpwe(percorso):
-    root = ET.parse(percorso).getroot()
+    root = leggi_xml(percorso)
     if root.tag != 'PweDocumento':
         raise ValueError('Il file non sembra un computo XPWE.')
 

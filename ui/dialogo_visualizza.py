@@ -17,7 +17,7 @@ from qgis.PyQt.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                                  QWidget, QSplitter, QScrollArea, QGroupBox, QRadioButton,
                                  QButtonGroup, QMessageBox, QFileDialog, QAbstractItemView,
                                  QSizePolicy, QApplication)
-from qgis.core import (QgsProject, QgsExpression, QgsExpressionContext,
+from qgis.core import (QgsProject, QgsCsException, QgsExpression, QgsExpressionContext,
                        QgsExpressionContextUtils, QgsFeatureRequest, QgsApplication,
                        QgsVectorLayer, QgsWkbTypes)
 from qgis.gui import QgsMapLayerComboBox, QgsFieldExpressionWidget, QgsFieldComboBox, QgsCheckableComboBox
@@ -1153,7 +1153,7 @@ class DialogoVisualizza(QDialog):
                 if f.hasGeometry():
                     try:
                         bb = tr.transformBoundingBox(f.geometry().boundingBox())
-                    except Exception:
+                    except QgsCsException:
                         continue
                     if ext is None:
                         ext = QgsRectangle(bb)

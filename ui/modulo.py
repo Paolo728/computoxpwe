@@ -77,5 +77,7 @@ def inizializza(dialog, layer, feature):
                     pass
         dialog.destroyed.connect(scollega)
         timer.start()
-    except Exception:
-        pass      # il modulo deve aprirsi comunque
+    except Exception as err:      # il modulo deve aprirsi comunque
+        from qgis.core import QgsMessageLog, Qgis
+        QgsMessageLog.logMessage('Totale lavorazioni non aggiornabile: %s' % err,
+                                 'ComputoXPWE', Qgis.Warning)

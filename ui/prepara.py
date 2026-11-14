@@ -275,8 +275,8 @@ def _proprieta(a, b):
         if hasattr(a, leggi) and hasattr(b, scrivi):
             try:
                 getattr(b, scrivi)(getattr(a, leggi)())
-            except Exception:
-                pass
+            except (TypeError, AttributeError, ValueError):
+                pass   # impostazione non disponibile in questa versione di QGIS
     if isinstance(a, QgsAttributeEditorContainer) and isinstance(b, QgsAttributeEditorContainer):
         for ca, cb in zip(a.children(), b.children()):
             _proprieta(ca, cb)
