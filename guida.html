@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComputoXPWE – Guida</title>
+<style>
+/* Guida scritta per essere letta anche stampata: pagina bianca, testo nero, poche decorazioni. */
+:root{ --testo:#1d1d1d; --tenue:#5a5a5a; --linea:#cfcfcf; --sfondo-tab:#f4f4f2; --link:#1f4e8c; color-scheme: light; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#ffffff;color:var(--testo);
+  font:17px/1.6 Georgia,"Charter","Iowan Old Style","Palatino Linotype",serif}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:40px 20px 30px 24px;
+  font:14.5px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+nav .marchio{font-weight:600;font-size:15px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--linea)}
+nav .badge{display:none}
+nav ol{margin:0;padding:0 0 0 22px}
+nav li{margin:3px 0;color:var(--tenue)}
+nav li a{color:var(--testo);text-decoration:none}
+nav li a:hover{text-decoration:underline}
+main{padding:40px 48px 80px;max-width:820px}
+header.apertura{margin-bottom:34px;padding-bottom:18px;border-bottom:2px solid var(--testo)}
+header.apertura h1{margin:0 0 4px;font-size:32px;font-weight:normal;line-height:1.2}
+header.apertura p{margin:10px 0 0}
+header.apertura p.firma{color:var(--tenue);font-style:italic;margin-top:2px}
+header.apertura p.scopo{font-style:italic}
+section{margin:0 0 40px}
+h2{margin:0 0 12px;font-size:24px;font-weight:normal;border-bottom:1px solid var(--linea);padding-bottom:4px}
+h2 .n::after{content:".";}
+h2 .n{margin-right:8px}
+h3{margin:24px 0 6px;font-size:18px;font-weight:bold}
+p,li{max-width:70ch}
+code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.85em;background:var(--sfondo-tab);
+  padding:1px 4px;border:1px solid #e4e4e0}
+ol.passi{padding-left:24px}
+ol.passi>li{margin:4px 0 8px}
+.tab{overflow-x:auto;margin:12px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px;
+  font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+th{text-align:left;padding:6px 9px;font-weight:600;border-bottom:2px solid var(--testo);border-top:1px solid var(--testo)}
+td{padding:6px 9px;border-bottom:1px solid var(--linea);vertical-align:top}
+.nota{margin:16px 0;padding:2px 0 2px 16px;border-left:3px solid var(--linea)}
+.nota strong{font-style:normal}
+.nota strong::after{content:". "}
+.schema{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0 8px;
+  font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.tb{border:1px solid var(--testo)}
+.tb h4{margin:0;padding:6px 10px;font-size:15px;border-bottom:1px solid var(--testo)}
+.tb .sub{font-size:12.5px;color:var(--tenue);padding:6px 10px 2px}
+.tb ul{margin:0;padding:4px 10px 10px 26px;font-size:13.5px}
+.tb ul li{margin:2px 0}
+.tb .k{font-weight:700;text-decoration:underline}
+.legami{font-size:14px;color:var(--tenue);text-align:center;margin:6px 0 0}
+.esempio{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:13.5px;background:var(--sfondo-tab);
+  border:1px solid #e4e4e0;padding:12px 14px;line-height:1.5;overflow-x:auto;white-space:pre}
+details{border-top:1px solid var(--linea);margin:0}
+details:last-of-type{border-bottom:1px solid var(--linea)}
+summary{cursor:pointer;padding:8px 0;font-weight:bold}
+details>div{padding:0 0 12px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav{position:static;height:auto;padding:20px 16px 4px}
+  main{padding:20px 16px 60px}
+  .schema,.due{grid-template-columns:1fr}
+}
+@media print{ nav{display:none} .layout{display:block} main{padding:0;max-width:none} }
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Indice">
+  <div class="marchio"><span class="badge">XPWE</span>ComputoXPWE</div>
+  <ol>
+    <li><a href="#cosa">Cosa fa</a></li>
+    <li><a href="#installare">Installare</a></li>
+    <li><a href="#dati">Preparare i dati</a></li>
+    <li><a href="#esportare">Esportare il computo (XPWE)</a></li>
+    <li><a href="#regole">Più voci per elemento</a></li>
+    <li><a href="#sal">SAL e periodi</a></li>
+    <li><a href="#aprire">Aprire il computo</a></li>
+    <li><a href="#importare">Importare e preparare la contabilità</a></li>
+    <li><a href="#tretabelle">Le tre tabelle</a></li>
+    <li><a href="#visualizzatore">Visualizzatore contabilità</a></li>
+    <li><a href="#confronto">Confronto progetto / contabilità</a></li>
+    <li><a href="#campo">Lavorare in campo</a></li>
+    <li><a href="#salvare">Salvare le impostazioni</a></li>
+    <li><a href="#idranti">Esempio completo</a></li>
+    <li><a href="#problemi">Problemi frequenti</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="apertura">
+  <h1>Guida a ComputoXPWE</h1>
+  <p class="firma">di <a href="https://www.linkedin.com/in/paolo-murru/">Paolo Murru</a> – versione 1.0, novembre 2026</p>
+  <p>Dai dati di QGIS al computo metrico, e ritorno, con il formato di scambio XPWE (usato da diversi programmi di computo e contabilità lavori). Questa guida spiega cosa fa ogni strumento, cosa mettere in ogni campo e perché.</p>
+  <p class="scopo">Il plugin è pensato per la contabilità lavori fatta direttamente in cantiere, su infrastrutture lineari (canali, condotte, strade, reti) e puntuali (idranti, pozzetti, pali). Va abbinato a un progetto GIS di gestione dell'opera, pensato per essere caricato e sincronizzato in campo con QField, Mergin Maps o QGIS su tablet: le misure prese in cantiere, elemento per elemento, arrivano nel computo XPWE senza essere ricopiate.</p>
+</header>
+
+<!-- 1 -->
+<section id="cosa">
+<h2><span class="n">1</span>Cosa fa il plugin</h2>
+<h3>Per cosa è pensato</h3>
+<p>ComputoXPWE è pensato per la <b>contabilità lavori fatta direttamente in cantiere</b>, su <b>infrastrutture lineari</b> (canali, condotte, strade, reti) e <b>puntuali</b> (idranti, pozzetti, pali, manufatti).</p>
+<p>Per questo va <b>abbinato a un progetto GIS di gestione dell'opera</b>, in cui ogni elemento (un tratto, un punto, un'area) è un oggetto sulla mappa. Il progetto è pensato per essere <b>caricato e sincronizzato in campo</b> con <b>QField</b>, <b>Mergin Maps</b> o <b>QGIS su un tablet</b>: chi è in cantiere tocca l'elemento e registra le lavorazioni eseguite con le loro misure; in ufficio quelle misure, elemento per elemento, arrivano nel computo XPWE <b>senza essere ricopiate</b>. Il capitolo 12 spiega come impostare il lavoro.</p>
+<h3>Cosa fa e cosa non fa</h3>
+<div class="tab"><table><tr><td><b>Cosa fa</b></td><td>Porta in QGIS il computo di progetto, prepara la tabella per registrare in campo le lavorazioni eseguite su ogni elemento, e trasforma quelle misure in un computo XPWE organizzato, da aprire nel programma di computo e contabilità.</td></tr><tr><td><b>Cosa non fa</b></td><td>Non sostituisce il programma di contabilità: libretto delle misure, registro di contabilità, stati di avanzamento firmati e responsabilità del direttore dei lavori restano nel programma di contabilità e nelle procedure previste. ComputoXPWE porta le misure, non tiene la contabilità ufficiale.</td></tr><tr><td><b>Arrotondamenti</b></td><td>Segue le regole di arrotondamento dei programmi di computo (dimensioni, righe, arrotondamento commerciale). Nelle prove il totale è risultato uguale a quello del programma di computo; su voci con quantità con molti decimali (es. pesi in kg) si possono avere differenze di pochi centesimi. Fa fede il totale del programma di computo.</td></tr><tr><td><b>Compatibilità</b></td><td>Collaudato con computi XPWE salvati da un programma di computo commerciale. Altri programmi dichiarano di leggere o scrivere XPWE: con un programma nuovo fai una prova prima di usarlo in un lavoro.</td></tr><tr><td><b>Segnalazioni</b></td><td>Segnalazioni e suggerimenti sono benvenuti.</td></tr><tr><td><b>Prerequisiti</b></td><td>Serve un progetto GIS dell'opera fatto bene (elementi disegnati e divisi come verranno contabilizzati) e un minimo di pratica con QGIS.</td></tr></table></div>
+<h3>I quattro strumenti</h3>
+<p>Il plugin ha quattro strumenti: due per lo scambio con i programmi di computo e due per controllare la contabilità in QGIS.</p>
+<div class="due">
+  <div>
+    <h3>Esporta</h3>
+    <p><b>Da QGIS al computo.</b> Prende un layer o una tabella e crea un file <code>.xpwe</code> che il programma di computo apre come computo metrico. Ogni elemento della tabella diventa una <b>riga di misura</b>.</p>
+  </div>
+  <div>
+    <h3>Importa</h3>
+    <p><b>Dal computo a QGIS.</b> Legge un file <code>.xpwe</code> e lo trasforma in tabelle di QGIS, per analizzarlo, confrontarlo o collegarlo alla mappa.</p>
+  </div>
+</div>
+<h3>Visualizzatore contabilità</h3>
+<p><b>Dentro QGIS.</b> Mostra quantità e importi della contabilità per periodo e per gruppo, con ricerca, e trova sulla mappa gli elementi di ogni voce (capitolo 10).</p>
+<h3>Confronto progetto / contabilità</h3>
+<p><b>Dentro QGIS.</b> Voce per voce, quanto prevedeva il computo di progetto e quanto è già stato contabilizzato, con barre di avanzamento e residuo (capitolo 11).</p>
+<h3>Il formato XPWE e i programmi compatibili</h3>
+<p>XPWE è un formato di scambio dei computi metrici: un file XML leggibile, che diversi programmi di computo e contabilità lavori sanno leggere e scrivere.</p>
+<div class="nota"><strong>Cosa è stato verificato</strong>ComputoXPWE è stato collaudato confrontando i suoi file con computi XPWE salvati da un programma di computo commerciale (stessa struttura e, nelle prove, stessi totali). Con un programma diverso conviene fare una prova prima di usarlo in un lavoro.</div>
+<p>I formati propri dei programmi di computo invece sono chiusi e non si possono leggere: per passare un computo a QGIS, nel programma si salva in XPWE (di solito <b>File → Salva con nome</b>).</p>
+</section>
+
+<!-- 2 -->
+<section id="installare">
+<h2><span class="n">2</span>Installare il plugin</h2>
+<ol class="passi">
+  <li>Salva il file <code>computoxpwe_….zip</code> sul computer. <b>Non estrarlo.</b></li>
+  <li>In QGIS: menu <b>Plugin → Gestisci e installa plugin…</b></li>
+  <li>Nella colonna a sinistra clicca <b>Installa da ZIP</b>.</li>
+  <li>Clicca i tre puntini <b>…</b>, scegli lo ZIP e premi <b>Installa plugin</b>. Se compare un avviso di sicurezza, rispondi <b>Sì</b>.</li>
+  <li>In alto compaiono le icone di ComputoXPWE. Se non le vedi: <b>Visualizza → Barre degli strumenti → ComputoXPWE</b>.</li>
+</ol>
+<p>Gli strumenti si trovano anche nel menu <b>Plugin → ComputoXPWE</b> e nel pannello <b>Strumenti di Processing</b>, gruppo ComputoXPWE.</p>
+</section>
+
+<!-- 3 -->
+<section id="dati">
+<h2><span class="n">3</span>Preparare i dati</h2>
+<p>La regola di base è una sola: <b>una riga della tabella = una riga di misura nel computo</b>. Prima di esportare, chiediti quindi: “ogni riga della mia tabella è una misura?”.</p>
+<div class="tab"><table>
+<tr><th>Caso</th><th>Come devono essere i dati</th><th>Esempio</th></tr>
+<tr><td>Una voce per elemento</td><td>Il layer stesso: ogni elemento ha il suo codice tariffa in un campo.</td><td>Condotte: ogni tratto ha il campo <code>codice</code> = tipo di tubo.</td></tr>
+<tr><td>Più voci per elemento, sempre le stesse regole</td><td>Il layer + una <b>tabella regole</b> (capitolo 5).</td><td>Ogni tratto: tubo + scavo + ripristino.</td></tr>
+<tr><td>Più voci per elemento, diverse caso per caso</td><td>Una <b>tabella delle lavorazioni</b>, con una riga per ogni voce eseguita e un campo che la collega all'elemento.</td><td>Idranti: tabella CONTABILITA, una riga per ogni voce su ogni idrante.</td></tr>
+</table></div>
+<p>Se le informazioni stanno in due tabelle (per esempio lavorazioni e idranti), si uniscono prima con un <b>join</b> o con un <b>layer virtuale</b>: vedi l'esempio al capitolo 11.</p>
+<div class="nota"><strong>Il prezzario</strong>Descrizioni, unità di misura e prezzi possono stare nella stessa tabella delle misure, oppure in una tabella prezzario separata (CSV, Excel o layer) con codice, descrizione, unità di misura, prezzo e, se vuoi, capitolo. Il prezzario separato è più comodo e si riusa.</div>
+</section>
+
+<!-- 4 -->
+<section id="esportare">
+<h2><span class="n">4</span>Esportare il computo, campo per campo</h2>
+<p>Clicca l'icona con la <b>freccia arancione</b>: si apre la finestra di esportazione, divisa in <b>sei passi</b> elencati a sinistra (Dati, Voci e quantità, Raggruppamenti e testo, Prezzi, SAL e periodo, Salva ed esegui). Passa da un passo all'altro con <b>Avanti</b> o cliccando sul passo; quando hai compilato quello che serve, premi <b>Anteprima e salva…</b>: si apre l'<b>anteprima</b> del computo così come apparirà nel programma di computo (gruppi, voci, righe di misura, totali per gruppo ed elenco prezzi, con una casella di ricerca). Se va bene premi <b>Salva il computo</b>, altrimenti <b>Torna indietro</b> e correggi: finché non confermi non viene salvato nessun file. Se manca qualcosa, la finestra ti dice quale passo completare. Nel passo 3 l'<b>anteprima</b> ti mostra gruppi e testo calcolati sul primo elemento. La tabella seguente spiega ogni campo. Ogni campo accetta il nome di una colonna oppure un'espressione di QGIS, che si scrive con il pulsante <b>ε</b> accanto al campo. I campi non obbligatori si possono lasciare vuoti.</p>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Cosa mettere</th><th>Esempio</th></tr>
+<tr><td><b>Tabella / layer delle misure</b></td><td>La tabella in cui ogni riga è una misura.</td><td><code>contabilita_dettaglio</code></td></tr>
+<tr><td>Filtro</td><td>Quali righe esportare. Vuoto = tutte.</td><td><code>"stato" &lt;&gt; 'Stralciato'</code></td></tr>
+<tr><td><b>Codice tariffa</b></td><td>Il campo con il codice della voce (deve esistere nell'elenco prezzi del computo). Vuoto solo se usi la tabella regole.</td><td><code>"codice"</code></td></tr>
+<tr><td>Tabella regole</td><td>Solo per generare più voci dallo stesso elemento (capitolo 5).</td><td><code>regole_condotte</code></td></tr>
+<tr><td>Data della misura, DAL, AL</td><td>Per i SAL (capitolo 6).</td><td><code>"data"</code></td></tr>
+<tr><td><b>Quantità</b></td><td>La quantità, se non usi le dimensioni.</td><td><code>"quantita"</code>, <code>1</code>, <code>round($area,2)</code></td></tr>
+<tr><td>Gruppo 1 → Super Categoria</td><td>Il primo livello di raggruppamento nel computo.</td><td>azienda, lotto, comune</td></tr>
+<tr><td>Gruppo 2 → Categoria</td><td>Il secondo livello.</td><td>stato dei lavori, via</td></tr>
+<tr><td>Gruppo 3 → Sub Categoria</td><td>Il terzo livello.</td><td>tipologia</td></tr>
+<tr><td>Testo della riga di misura</td><td>Cosa leggere accanto a ogni misura nel computo. Per aggiungere le note solo quando ci sono: <code>|| coalesce(' - ' || "Note", '')</code>.</td><td><code>"comune" || ' - Idrante ' || "idrante"</code></td></tr>
+<tr><td>Ordina le righe per</td><td>L'ordine delle righe dentro ogni voce. Vuoto = per testo.</td><td><code>"comizio"</code></td></tr>
+<tr><td>Dimensioni</td><td>Parti uguali × lunghezza × larghezza × H/peso, come nei programmi di computo. Su ogni riga: se le dimensioni sono compilate, la quantità è il loro prodotto (quelle vuote non contano); se sono tutte vuote, vale la <b>Quantità</b>. Così nella stessa tabella convivono scavi (1 × 2,00 × 1,20 × 1,50) e flange (quantità 1). Accettano anche formule come <code>3+2</code>.</td><td>lunghezza <code>round($length,2)</code></td></tr>
+<tr><td>Descrizione, unità di misura, prezzo</td><td>Solo se non usi un prezzario separato.</td><td><code>"descrizione"</code></td></tr>
+<tr><td>Prezzario e i suoi campi</td><td>La tabella prezzario e quali colonne contengono codice, descrizione, u.m., prezzo, capitolo.</td><td><code>PREZZIARIO</code></td></tr>
+<tr><td>Riunisci le righe</td><td>Attivo: le righe con lo stesso codice nello stesso gruppo diventano una sola voce con tante righe di misura.</td><td>lasciare attivo</td></tr>
+<tr><td><b>Salva il file in</b></td><td>Clicca i tre puntini <b>…</b> → Salva in file. Scegli cartella e nome.</td><td><code>SAL2_idranti.xpwe</code></td></tr>
+<tr><td>Al termine apri il file</td><td>Apre il computo nel programma associato ai file .xpwe (il programma di computo che usi).</td><td>attivo</td></tr>
+</table></div>
+<p>Dopo il salvataggio, nel riquadro in basso del passo 6 leggi quante righe, voci e gruppi sono stati creati, il totale stimato e, in rosso, gli eventuali problemi: righe senza codice, quantità vuote, codici che mancano nel prezzario.</p>
+</section>
+
+<!-- 5 -->
+<section id="regole">
+<h2><span class="n">5</span>Più voci per lo stesso elemento: la tabella regole</h2>
+<p>Una condotta non è solo il tubo: c'è anche lo scavo, il rinterro, il ripristino. La tabella regole dice al plugin <b>quali voci generare per ogni elemento</b> e come calcolarne la quantità. Si prepara una volta per tipo di lavoro e si riusa.</p>
+<p>Ogni riga è una voce. Le colonne sono:</p>
+<div class="tab"><table>
+<tr><th>Colonna</th><th>Significato</th></tr>
+<tr><td><code>codice</code></td><td>Il codice tariffa, fisso (<code>CON.01</code>), oppure preso da un campo con il segno uguale davanti (<code>="codice"</code>).</td></tr>
+<tr><td><code>filtro</code></td><td>Facoltativo: la voce si applica solo agli elementi che lo rispettano.</td></tr>
+<tr><td><code>quantita</code></td><td>La quantità, se non usi le dimensioni.</td></tr>
+<tr><td><code>parti_ug</code>, <code>lunghezza</code>, <code>larghezza</code>, <code>hpeso</code></td><td>Le dimensioni della riga di misura.</td></tr>
+<tr><td><code>testo</code></td><td>Facoltativo: il testo della riga per questa voce.</td></tr>
+</table></div>
+<p>Esempio (si trova in <b>Plugin → ComputoXPWE → Apri la cartella degli esempi</b>):</p>
+<div class="tab"><table>
+<tr><th>codice</th><th>filtro</th><th>parti_ug</th><th>lunghezza</th><th>larghezza</th><th>hpeso</th></tr>
+<tr><td><code>="codice"</code></td><td></td><td>1</td><td><code>round($length,2)</code></td><td></td><td></td></tr>
+<tr><td>CON.01</td><td></td><td></td><td><code>round($length,2)</code></td><td><code>"larg_scavo"</code></td><td><code>"prof_scavo"</code></td></tr>
+<tr><td>PAV.01</td><td><code>"via" LIKE 'Via%'</code></td><td></td><td><code>round($length,2)</code></td><td><code>"larg_scavo" + 0.4</code></td><td></td></tr>
+</table></div>
+<p>Risultato: per ogni tratto, la tubazione del suo tipo, lo scavo in m³ e, solo sulle vie urbane, il ripristino dell'asfalto.</p>
+<div class="nota"><strong>Come caricare la tabella regole</strong>Se è un CSV: Layer → Aggiungi layer → Aggiungi layer testo delimitato, separatore <b>punto e virgola</b>, <b>Nessuna geometria</b>, e <b>togli la spunta</b> a “Riconosci i tipi di campo”, altrimenti QGIS prova a leggere le espressioni come numeri. Va bene anche una tabella Excel o una tabella dentro un GeoPackage.</div>
+</section>
+
+<!-- 6 -->
+<section id="sal">
+<h2><span class="n">6</span>SAL e periodi</h2>
+<p>Per esportare solo le misure di un periodo serve un campo con la <b>data della misura</b>. Il consiglio è di aggiungerlo alla tabella delle lavorazioni con valore predefinito <code>now()</code>, così ogni riga nuova prende la data del giorno.</p>
+<ol class="passi">
+  <li>Nel campo <b>Data della misura</b> scegli il campo data.</li>
+  <li>Imposta <b>DAL</b> e <b>AL</b> (estremi compresi). Vuoti significano “dall'inizio” e “fino a oggi”.</li>
+  <li>Esegui. Nel Log leggi quante misure sono state escluse perché fuori periodo, e quante non hanno data.</li>
+</ol>
+<div class="tab"><table>
+<tr><th>Cosa vuoi</th><th>DAL</th><th>AL</th></tr>
+<tr><td>Solo le misure del 2° SAL</td><td>giorno dopo il 1° SAL</td><td>data del 2° SAL</td></tr>
+<tr><td>Situazione cumulativa al 2° SAL</td><td>vuoto</td><td>data del 2° SAL</td></tr>
+<tr><td>Tutto il lavoro</td><td>vuoto</td><td>vuoto</td></tr>
+</table></div>
+<p>Due caselle decidono se la data arriva nel computo, e dove:</p>
+<ul>
+<li><b>Scrivi la data nel campo data della misura</b>: ogni voce riceve come data la più recente delle sue righe.</li>
+<li><b>Scrivi la data in fondo al testo</b>: la data compare accanto a ogni riga, per esempio “Idrante 2 - del 20/05/2026”.</li>
+</ul>
+<p>Togliendo entrambe le spunte la data serve solo a scegliere il periodo e non compare nel computo. Lasciando vuoto il campo data, la data non viene usata affatto.</p>
+</section>
+
+<!-- 7 -->
+<section id="aprire">
+<h2><span class="n">7</span>Aprire il computo nel programma</h2>
+<ol class="passi">
+  <li>Se hai lasciato attivo “Al termine apri il file”, il computo si apre da solo. Altrimenti, nel programma di computo: <b>File → Apri</b> (o Importa) e scegli il file .xpwe.</li>
+  <li>Per vedere i gruppi come titoli, nel programma di computo attiva il raggruppamento per <b>Super Categorie</b> (di solito nelle opzioni di visualizzazione).</li>
+  <li>Salva nel formato del programma (di solito con <b>File → Salva con nome</b>).</li>
+</ol>
+<div class="nota"><strong>Ogni esportazione crea un file nuovo e completo</strong>Il plugin non aggiorna un computo già modificato a mano nel programma. Le correzioni vanno fatte in QGIS, poi si esporta di nuovo.</div>
+</section>
+
+<!-- 8 -->
+<section id="importare">
+<h2><span class="n">8</span>Importare un computo e preparare la contabilità</h2>
+<ol class="passi">
+  <li>Nel programma di computo salva il computo in formato <b>XPWE</b> (di solito <b>File → Salva con nome</b>, tipo file XPWE).</li>
+  <li>In QGIS clicca l'icona con la <b>freccia blu</b>.</li>
+  <li>Scegli il file .xpwe.</li>
+  <li>Scegli dove metterle: in un <b>GeoPackage</b> (consigliato, restano salvate; il nome viene proposto da solo) oppure come tabelle <b>temporanee</b>.</li>
+  <li>Premi <b>Anteprima e importa…</b>: vedi il computo con totale, gruppi, voci e righe prima di importarlo. Controlla che il <b>totale</b> sia uguale a quello del programma di computo, poi premi <b>Importa in QGIS</b>. Le tre tabelle compaiono nel pannello Layer, in un gruppo con il nome del computo.</li>
+</ol>
+<div class="nota"><strong>Le tabelle temporanee spariscono alla chiusura di QGIS</strong>Le riconosci dall'icona accanto al nome. Per tenerle: tasto destro → <b>Rendi permanente</b>.</div>
+
+
+<h3>Preparare la contabilità (opzionale)</h3>
+<p>Nella stessa finestra puoi spuntare <b>“Prepara anche la contabilità”</b>: il plugin crea, a partire dal computo di progetto, le tabelle per contabilizzare in campo e le collega ai layer degli elementi.</p>
+<ol class="passi">
+  <li>Nella tabella dei layer indica <b>uno o più layer da contabilizzare</b>: per esempio i tratti di un canale (linee), i pali (punti) e le aree di ripristino (poligoni). Con <b>+ Aggiungi layer</b> ne aggiungi altri. Finiscono tutti nella <b>stessa contabilità</b> e nello <b>stesso SAL</b>.</li>
+  <li>Per ogni layer: <b>Campo UUID</b> (vuoto = il plugin lo aggiunge e lo compila), <b>Campi da vedere</b> in CONTABILITA (pochi, proposti da soli) e il campo da usare come <b>Super Categoria</b> nel computo (es. Lotto o Azienda). Se nessun layer indica la Super Categoria, si usano quelle del computo.</li>
+  <li><b>Colonne in più</b>: colonne tue, separate da virgola (es. <code>Matricola, N_Modulo</code>).</li>
+  <li><b>Proponi lunghezza o superficie dalla mappa</b>: vedi sotto.</li>
+  <li>Premi <b>Anteprima e importa…</b>, poi <b>salva il progetto</b> (Ctrl+S).</li>
+</ol>
+<p>Nel pannello Layer trovi il gruppo <b>“Contabilità – …”</b> con le due tabelle di lavoro; le tabelle del computo restano in un sottogruppo chiuso, solo per consultazione.</p>
+<div class="tab"><table>
+<tr><th>Tabella</th><th>Colonne</th></tr>
+<tr><td><b>PREZZIARIO</b></td><td>Tariffa, Descrizione, Um, Prezzo (dal computo)</td></tr>
+<tr><td><b>CONTABILITA</b></td><td>uuid_esec (l'elemento), id_tariffa (la voce, dal menu), Quantita, Parti_uguali, Lunghezza, Larghezza, H_peso, Data_misura, Note, Descrizione, Um, Prezzo, le colonne in più e i campi scelti di ogni layer</td></tr>
+</table></div>
+<h3>Misura proposta dalla mappa</h3>
+<p>Quando aggiungi una lavorazione <b>a misura</b> (unità m, m², m³) su un elemento:</p>
+<ul>
+<li>su una <b>linea</b> (tratto di canale, di strada, di condotta), la <b>Lunghezza</b> si compila da sola con la lunghezza del tratto;</li>
+<li>su un <b>poligono</b> (area di ripristino), la <b>Lunghezza</b> si compila con la <b>superficie</b> dell'area.</li>
+</ul>
+<p>Tu aggiungi il resto (parti uguali, larghezza, spessore o altezza). Se hai lavorato solo su una parte del tratto, scrivi la lunghezza vera: il valore scritto a mano non viene più toccato. Per le voci a numero (cadauno) o a peso (kg) la lunghezza resta vuota. Le misure sono nelle unità del sistema di riferimento del layer: usa un sistema in metri (es. Gauss-Boaga, UTM).</p>
+<h3>Il modulo della contabilità</h3>
+<p>Quando apri un elemento (con lo strumento Informazioni o in QField / Mergin Maps), nel suo modulo c'è la scheda <b>Contabilità</b>, con le lavorazioni già registrate e il pulsante <b>Aggiungi</b> (+). Il plugin la aggiunge anche se il layer ha un modulo personalizzato, senza toccare le altre schede; se il modulo è quello automatico di QGIS, i campi dell'elemento vanno in una scheda <b>Dati</b>. Se prepari la contabilità più volte sullo stesso layer, la scheda resta una sola. La nuova lavorazione si compila in tre riquadri, nell'ordine in cui si lavora:</p>
+<div class="tab"><table>
+<tr><th>Riquadro</th><th>Campi</th><th>Come si compilano</th></tr>
+<tr><td><b>Voce</b></td><td>Voce di tariffa, Descrizione, Unità di misura, Prezzo unitario</td><td>Scegli la voce dal menu a tendina; descrizione (per intero, su più righe), unità di misura e prezzo arrivano dal prezziario e <b>non si possono modificare</b>.</td></tr>
+<tr><td><b>Misure</b></td><td>Parti uguali, Lunghezza, Larghezza, H/peso, Quantità, Importo</td><td>Se compili le dimensioni (anche solo le parti uguali), la <b>quantità si calcola da sola</b> e si aggiorna quando cambi una misura. Per i pezzi lasci vuote le dimensioni e scrivi la quantità. Sui tratti e sulle aree la lunghezza o la superficie sono già proposte dalla mappa. L'<b>importo</b> (quantità × prezzo) si calcola da solo.</td></tr>
+<tr><td><b>Data e note</b></td><td>Data della misura, Note, colonne in più</td><td>La data è già quella di oggi; la cambi se registri lavori di un altro giorno.</td></tr>
+</table></div>
+<p>Il collegamento all'elemento (il codice UUID) è automatico e non compare nel modulo: la lavorazione appartiene all'elemento da cui l'hai aggiunta.</p>
+<h3>Quanto costa ogni elemento</h3>
+<p>Nella scheda <b>Contabilità</b> del modulo di ogni elemento, sotto l'elenco delle lavorazioni e in basso a destra, c'è una riga di testo non modificabile: <b>Totale lavorazioni di questo elemento: … €</b>. È la somma degli importi di tutte le lavorazioni registrate su quell'idrante, tratto o palo. In QGIS si aggiorna appena aggiungi, cambi o salvi una lavorazione; in QField e Mergin Maps si aggiorna riaprendo l'elemento. Le altre schede del modulo (come “Progetto”) restano come le avevi fatte.</p>
+<p>Lo stesso totale è nella tabella attributi del layer, nella colonna <b>Totale lavorazioni (€)</b>: puoi ordinare gli elementi per costo, filtrarli o usarlo per colorare la mappa (per esempio gli elementi ancora a 0 €).</p>
+<p>Il totale è calcolato: sta solo nel progetto QGIS e non aggiunge colonne ai dati del layer. È un valore indicativo, utile per controllare il lavoro: somma gli importi riga per riga, mentre il programma di computo arrotonda per voce, quindi su molte righe ci possono essere pochi centesimi di differenza. Per gli importi del SAL vale il visualizzatore o il programma di computo.</p>
+<p>Il plugin prepara anche il <b>profilo di esportazione</b> (per ogni SAL scegli solo DAL e AL) e il <b>visualizzatore</b>, già collegato a tutti i layer.</p>
+<div class="nota"><strong>Prezzi</strong>Descrizione, unità di misura e prezzo vengono ricopiati dal computo ogni volta che la riga viene modificata. Se cambi un prezzo nell'elenco prezzi, le righe modificate dopo prenderanno il nuovo prezzo.</div>
+</section>
+
+<!-- 9 -->
+<section id="tretabelle">
+<h2><span class="n">9</span>Perché tre tabelle, e a cosa servono</h2>
+<p>Un computo non è una tabella sola: è fatto di <b>tre livelli</b>, uno dentro l'altro. Il plugin crea una tabella per livello, così ogni informazione sta in un posto solo e i conti tornano.</p>
+<div class="schema">
+  <div class="tb"><h4>Elenco prezzi</h4><div class="sub">il listino: una riga per ogni voce di tariffa</div>
+    <ul><li><span class="k">codice</span></li><li>descrizione, u.m.</li><li>prezzo</li><li>capitolo</li></ul></div>
+  <div class="tb"><h4>Voci di computo</h4><div class="sub">il computo: una riga per ogni voce usata</div>
+    <ul><li><span class="k">n_voce</span>, <span class="k">codice</span></li><li>quantità totale</li><li>importo</li><li>super categoria, categoria, data</li></ul></div>
+  <div class="tb"><h4>Righe di misura</h4><div class="sub">il dettaglio: una riga per ogni misura</div>
+    <ul><li><span class="k">n_voce</span>, <span class="k">codice</span></li><li>testo</li><li>dimensioni e formule</li><li>quantità, tipo</li></ul></div>
+</div>
+<p class="legami">Le tabelle sono collegate dal <b>codice</b> (con l'elenco prezzi) e dal <b>n_voce</b> (tra voci e righe).</p>
+<p>Un esempio: la voce CBSC.01 “Rimozione apparecchiature” compare <b>una volta</b> nell'elenco prezzi (prezzo 37,96 €), <b>una volta per azienda</b> nelle voci (azienda Rossi, quantità 33, importo 1.252,68 €) e <b>33 volte</b> nelle righe di misura, una per ogni idrante. Se fosse tutto in una tabella sola, il prezzo e il totale si ripeterebbero 33 volte e sommando si sbaglierebbe.</p>
+<h3>Quale usare per cosa</h3>
+<div class="tab"><table>
+<tr><th>Ti serve…</th><th>Usa</th></tr>
+<tr><td>Totali, importi, statistiche per azienda, categoria o lotto</td><td><b>Voci di computo</b> (es. con “Statistiche per categorie”)</td></tr>
+<tr><td>Ritrovare sulla mappa gli elementi di un computo, controllare misura per misura</td><td><b>Righe di misura</b>, collegate al layer con un join sul testo o su un codice</td></tr>
+<tr><td>Il prezzario del progetto da riusare, per esempio come prezzario nell'esportazione</td><td><b>Elenco prezzi</b></td></tr>
+<tr><td>Confrontare progetto e contabilità</td><td>Le <b>Voci</b> dei due computi, affiancate per codice</td></tr>
+</table></div>
+<h3>Il campo “tipo” nelle righe di misura</h3>
+<div class="tab"><table>
+<tr><th>tipo</th><th>Cosa è</th><th>Si somma?</th></tr>
+<tr><td>misura</td><td>Una misura vera, con dimensioni o quantità.</td><td>Sì</td></tr>
+<tr><td>vedi voce</td><td>Una misura che richiama la quantità di un'altra voce.</td><td>Sì</td></tr>
+<tr><td>parziale</td><td>Un subtotale calcolato dal programma di computo.</td><td><b>No</b>, altrimenti conti due volte</td></tr>
+<tr><td>titolo</td><td>Solo testo, usato come intestazione.</td><td>No (non ha quantità)</td></tr>
+<tr><td>vuota</td><td>Riga di spaziatura.</td><td>No</td></tr>
+</table></div>
+<p>Per sommare le righe correttamente, filtra con <code>"tipo" IN ('misura','vedi voce')</code>.</p>
+</section>
+
+<!-- visualizzatore -->
+<section id="visualizzatore">
+<h2><span class="n">10</span>Visualizzatore contabilità</h2>
+<p>Il terzo pulsante, con la <b>lente verde</b>, apre il visualizzatore: mostra la contabilità <b>direttamente in QGIS</b>, senza creare file. Serve a rispondere in un attimo a domande come “quanto abbiamo fatto questo mese?”, “a che punto è l'azienda Rossi?”, “dove abbiamo messo le flange DN100?”.</p>
+<h3>La prima volta: scheda “Origine dei dati”</h3>
+<p>Il visualizzatore riconosce da solo la tabella di contabilità e i suoi campi: codice (anche se è un menu a tendina verso il prezzario), quantità, prezzo, descrizione, unità di misura, data, e il collegamento al layer degli elementi tramite la relazione del progetto o un campo UUID. Controlla che sia tutto giusto:</p>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Esempio con gli idranti</th></tr>
+<tr><td>Tabella</td><td><code>CONTABILITA</code></td></tr>
+<tr><td>Codice tariffa</td><td><code>represent_value("id_tariffa")</code>: mostra CBSC.01 invece del numero</td></tr>
+<tr><td>Quantità / Prezzo / Data</td><td><code>"Quantita'"</code> / <code>"Prezzo"</code> / <code>"Data_misura"</code></td></tr>
+<tr><td>Layer degli elementi</td><td><code>IDRANTI_CUAA</code></td></tr>
+<tr><td>Chiave nelle misure / nel layer</td><td><code>uuid_esec</code> / <code>UUID</code></td></tr>
+<tr><td>Nome dell'elemento</td><td><code>"Comune" || ' - Comizio ' || "Comizio" || ' - Idrante ' || "Idrante"</code></td></tr>
+</table></div>
+<p>Se la tabella delle misure ha già la geometria (per esempio un layer di tratti con le loro quantità), scegli “La tabella delle misure ha già la geometria”. Le impostazioni restano salvate nel progetto.</p>
+<h3>Ogni giorno: scheda “Vista”</h3>
+<ol class="passi">
+  <li><b>Periodo</b>: spunta Dal e/o Al, oppure usa i pulsanti rapidi (Tutto, Questo mese, Mese scorso, Quest'anno).</li>
+  <li><b>Raggruppa per</b>: fino a tre livelli, scelti tra i campi degli elementi (azienda, comune, stato…), i campi delle misure, il codice tariffa, il mese o l'anno. Sotto l'ultimo livello ci sono sempre le voci di tariffa, con quantità, prezzo e importo; con “Mostra le singole misure” vedi anche ogni elemento con la sua data.</li>
+  <li><b>Filtri</b>: per esempio, sugli elementi, <code>"Stato_contatore" NOT LIKE 'Stralciato%'</code>.</li>
+  <li>Premi <b>Aggiorna</b>.</li>
+</ol>
+<p>In alto leggi importo totale, numero di misure, elementi e voci. Sotto, in grigio, quante misure sono fuori periodo o escluse dai filtri e, in rosso, i problemi: misure senza data, senza codice o <b>non collegate a nessun elemento</b> (le trovi cercando “elemento non trovato”).</p>
+<h3>Cercare</h3>
+<p>Nella casella <b>Cerca</b> scrivi un'azienda, un codice, un comizio, un idrante, una data: l'albero mostra solo quello e, accanto, il <b>totale filtrato</b>.</p>
+<h3>Trovare sulla mappa, e viceversa</h3>
+<ul>
+<li>Clicca una riga, una voce, un'azienda o un gruppo (anche più righe con Ctrl) e premi <b>Trova sulla mappa</b>, oppure fai doppio clic: gli elementi vengono selezionati, la mappa zooma su di essi e li fa lampeggiare.</li>
+<li>Al contrario: seleziona degli elementi sulla mappa e spunta <b>Solo elementi selezionati in mappa</b>. Il visualizzatore mostra solo le loro misure e si aggiorna da solo ogni volta che cambi la selezione. È il modo più veloce per sapere “quanto vale questa zona”.</li>
+</ul>
+<p>La finestra può restare aperta mentre lavori sulla mappa.</p>
+<h3>Esportare il riepilogo</h3>
+<p><b>Esporta riepilogo…</b> salva quello che vedi (rispettando la ricerca) in un file CSV che si apre con Excel.</p>
+</section>
+
+<section id="confronto">
+<h2><span class="n">11</span>Confronto tra progetto e contabilità</h2>
+<p>Il quarto pulsante, <b>Confronto progetto / contabilità</b>, apre una finestra che fa solo questo: mette accanto, voce per voce, <b>quello che prevedeva il computo di progetto</b> e <b>quello che è stato contabilizzato</b>, con una barra di avanzamento. Risponde a domande come “quanto manca per finire il calcestruzzo?” o “quali voci abbiamo già superato?”.</p>
+<p>Il computo di progetto è la tabella <b>Voci di computo</b> creata dall'importazione (nel gruppo “Computo di progetto”): contiene ogni voce con quantità e importo di progetto e resta nel GeoPackage, quindi i dati di progetto sono conservati anche dopo mesi di contabilità. Se hai preparato la contabilità con l'importazione, la finestra la trova da sola e mostra subito i numeri; altrimenti la scegli nella scheda “Origine dei dati”, riquadro <b>Computo di progetto</b>. La scheda “Origine dei dati” è la stessa del visualizzatore: se hai già impostato il visualizzatore, qui non c'è niente da rifare.</p>
+<div class="tab"><table>
+<tr><th>Cosa vedi</th><th>Significato</th></tr>
+<tr><td>In alto</td><td>Importo di progetto, contabilizzato, avanzamento in percentuale e residuo, con una barra grande per tutto il lavoro.</td></tr>
+<tr><td>Avanzamento</td><td>Importo contabilizzato diviso importo di progetto. La barra è <b>verde</b> fino al 100 % e <b>arancione</b> oltre: la voce ha superato la quantità di progetto (possibile perizia di variante).</td></tr>
+<tr><td>Residuo €</td><td>Quanto resta da contabilizzare rispetto al progetto. Se è negativo è in arancione.</td></tr>
+<tr><td>Fuori progetto</td><td>Voce contabilizzata che nel computo di progetto non c'è (o non c'è in quel gruppo). Il suo importo è compreso nel contabilizzato.</td></tr>
+</table></div>
+<ul>
+<li><b>Confronta per</b>: “Voce di tariffa” (tutto il lavoro) oppure “Gruppo, poi voce”. Il gruppo si sceglie a sinistra, nel riquadro <b>Gruppo</b> (azienda, lotto…), e si abbina per nome alle <b>Super Categorie</b> del computo di progetto. Il nome può essere anche solo l'inizio: “ROSSI MARIO” va con “ROSSI MARIO - CUAA 0123…”, se nel progetto c'è un solo gruppo che comincia così.</li>
+<li><b>Mostra</b>: tutte le voci, solo quelle iniziate, quelle non ancora iniziate, quelle oltre il progetto o quelle fuori progetto. Con la casella <b>Cerca</b> filtri per codice, descrizione o gruppo.</li>
+<li><b>Trova sulla mappa</b> (o doppio clic) seleziona gli elementi su cui è stata contabilizzata quella voce: per esempio, dove è stato messo tutto l'acciaio che ha superato il progetto.</li>
+<li><b>Esporta confronto…</b> salva la tabella in CSV, con la percentuale e lo stato di ogni voce.</li>
+</ul>
+<p>Il contabilizzato segue il <b>periodo</b> e i <b>filtri</b> scelti a sinistra: con “Tutto” vedi l'avanzamento complessivo, con un periodo vedi quanto ha fatto quel SAL rispetto al progetto.</p>
+<div class="nota"><strong>Quanto è affidabile</strong>Il confronto usa gli importi di progetto così come sono nel computo importato e calcola il contabilizzato con gli stessi arrotondamenti del visualizzatore. Serve per seguire l'andamento del lavoro; varianti, prezzi nuovi e importi ufficiali restano nel programma di contabilità.</div>
+</section>
+
+<!-- campo -->
+<section id="campo">
+<h2><span class="n">12</span>Lavorare in campo con QField o Mergin Maps</h2>
+<p>Il punto di forza del metodo è <b>contabilizzare in campo</b> e ritrovare le misure nel programma di computo senza ricopiarle. Il plugin serve solo in ufficio; in campo si usa QField o Mergin Maps sul tablet o sul telefono.</p>
+<ol class="passi">
+  <li><b>In ufficio, prima</b>: prepara i layer degli elementi, importa il computo con “Prepara anche la contabilità”, salva il progetto.</li>
+  <li><b>Sincronizza</b> il progetto con QFieldCloud / QFieldSync oppure con Mergin Maps. Tutto deve stare in <b>GeoPackage</b> nella cartella del progetto: layer degli elementi, CONTABILITA e PREZZIARIO.</li>
+  <li><b>In campo</b>: tocchi un elemento → si apre il suo modulo → sezione <b>Contabilità</b> → <b>+</b> → scegli la voce → scrivi quantità o dimensioni (la lunghezza dei tratti è già proposta) → salvi. Data, descrizione, unità di misura e prezzo si compilano da soli.</li>
+  <li><b>Sincronizza</b> di nuovo, anche da più tablet: il collegamento tramite UUID (e non tramite il numero della riga) evita conflitti tra dispositivi.</li>
+  <li><b>In ufficio, dopo</b>: controlli con il <b>Visualizzatore</b> (per periodo, lotto, layer; trova sulla mappa) ed esporti il <b>SAL</b> con il profilo pronto.</li>
+</ol>
+<h3>Come dividere l'opera</h3>
+<p>La regola è una: <b>ogni elemento è un pezzo che contabilizzerai separatamente</b>.</p>
+<div class="tab"><table>
+<tr><th>Lavoro</th><th>Layer consigliati</th><th>Esempio di misura</th></tr>
+<tr><td>Canale in cls</td><td>Tratti (linee) da 25–50 m o per sezione omogenea, con Tratto, Progressive, Lotto; pali o manufatti (punti)</td><td>Demolizione pareti: 2 × 30,00 × 0,15 × 1,20 m³</td></tr>
+<tr><td>Strada</td><td>Tratti (linee) per scavo, fondazione, binder, tappeto; caditoie e pozzetti (punti); ripristini (poligoni)</td><td>Tappeto: 1 × 120,00 × 6,50 × 0,04 m³ oppure 120,00 × 6,50 m²</td></tr>
+<tr><td>Reti (idranti, contatori)</td><td>Punti di consegna</td><td>Flangia DN100: quantità 2</td></tr>
+</table></div>
+<p>Per dividere una linea in tratti: in QGIS, <b>Processing → Dividi linee per lunghezza massima</b>. Le progressive si calcolano con il calcolatore di campi.</p>
+</section>
+
+<!-- 10 -->
+<section id="salvare">
+<h2><span class="n">13</span>Salvare le impostazioni di un lavoro</h2>
+<p>La finestra di esportazione ricorda da sola le ultime impostazioni usate nel progetto. Per conservare quelle di un lavoro preciso usa i <b>profili</b>:</p>
+<ol class="passi">
+  <li>Compila la finestra.</li>
+  <li>In basso a sinistra premi <b>Salva profilo</b> e dagli un nome, per esempio “Idranti per azienda”.</li>
+  <li><b>Salva il progetto QGIS</b> (Ctrl+S): i profili sono conservati dentro il progetto.</li>
+  <li>La volta successiva scegli il profilo dal menu <b>Profilo</b>: la finestra si ricompila da sola, e cambi solo le date del SAL.</li>
+</ol>
+<p>Chi usa gli strumenti dal pannello Strumenti di Processing (gruppo ComputoXPWE) può invece salvare le impostazioni con <b>Avanzate → Copia come JSON</b> e richiamarle con <b>Incolla impostazioni</b>.</p>
+</section>
+
+<!-- 11 -->
+<section id="idranti">
+<h2><span class="n">14</span>Esempio completo: contabilità idranti per azienda</h2>
+<p>Situazione: un layer di idranti (IDRANTI_CUAA) con azienda, CUAA, comizio e stato; una tabella CONTABILITA con una riga per ogni voce eseguita su ogni idrante, collegata all'idrante dal campo <code>uuid_esec</code>; una tabella PREZZIARIO.</p>
+<h3>Passo 1. Unire le tabelle con un layer virtuale</h3>
+<p>Layer → Aggiungi layer → Aggiungi/Modifica layer virtuale, nome <code>contabilita_dettaglio</code>, “Nessuna geometria”, con questa query:</p>
+<div class="esempio">SELECT i.AZIENDE_IN_DOMANDA AS azienda, i.CUAA, i.Comune, i.Comizio, i.Idrante,
+       i.Stato_contatore AS stato, p.Tariffa AS codice, c.Descrizione AS descrizione,
+       c."Quantita'" AS quantita, c.Um, c.Prezzo, c.Data_misura AS data
+FROM CONTABILITA c
+JOIN IDRANTI_CUAA i ON i.UUID = c.uuid_esec
+LEFT JOIN PREZZIARIO p ON p.fid = c.id_tariffa
+WHERE i.Stato_contatore NOT LIKE 'Stralciato%'</div>
+<p>Il layer si aggiorna da solo ogni volta che modifichi CONTABILITA: non va rifatto.</p>
+<h3>Passo 2. Esportare</h3>
+<div class="tab"><table>
+<tr><th>Campo</th><th>Valore</th></tr>
+<tr><td>Tabella delle misure</td><td><code>contabilita_dettaglio</code></td></tr>
+<tr><td>Codice tariffa</td><td><code>"codice"</code></td></tr>
+<tr><td>Quantità</td><td><code>"quantita"</code></td></tr>
+<tr><td>Data, DAL, AL</td><td><code>"data"</code> e le date del SAL</td></tr>
+<tr><td>Gruppo 1</td><td><code>"azienda" || ' - CUAA ' || "CUAA"</code></td></tr>
+<tr><td>Testo</td><td><code>"Comune" || ' - Comizio ' || "Comizio" || ' - Idrante ' || "Idrante"</code></td></tr>
+<tr><td>Descrizione / U.m. / Prezzo</td><td><code>"descrizione"</code> / <code>"Um"</code> / <code>"Prezzo"</code></td></tr>
+</table></div>
+<h3>Passo 3. Nel programma di computo</h3>
+<p>Raggruppamento per Super Categorie: ogni azienda è un titolo con il “+”. Sotto ci sono le sue voci con la descrizione e, sotto ogni voce, una riga per ogni idrante.</p>
+</section>
+
+<!-- 12 -->
+<section id="problemi">
+<h2><span class="n">15</span>Problemi frequenti</h2>
+<details><summary>All'apertura di un elemento compare “La funzione init di python … non è stata trovata”</summary><div><p>Il modulo dell'elemento usa una funzione del plugin per aggiornare subito il totale delle lavorazioni. Compare questo avviso se il plugin non è attivo (o è una versione precedente alla 0.16.1): attivalo in <b>Plugin → Gestisci e installa plugin</b> o installa l'ultima versione. Il modulo funziona comunque, e il totale si aggiorna riaprendo l'elemento. Se vuoi togliere la funzione: proprietà del layer → <b>Modulo attributi</b> → <b>Python Init Code</b> → “Nessun codice”.</p></div></details>
+<details><summary>Nel menu “Codice tariffa” non trovo il campo del codice</summary><div><p>Nel primo campo, “Tabella / layer delle misure”, hai scelto il layer sbagliato. Per esempio il layer dei punti, che non ha il codice, invece della tabella delle lavorazioni.</p></div></details>
+<details><summary>Nel computo i codici sono numeri (1, 19…) invece di CBSC.01</summary><div><p>Nella tabella delle lavorazioni il codice è salvato come numero e QGIS mostra il testo solo a video, con un widget “Relazione valore”. Dalla versione 0.9.1 il plugin se ne accorge e esporta da solo il codice mostrato (CBSC.01). Se serve, puoi scriverlo tu come <code>represent_value("id_tariffa")</code>.</p></div></details>
+<details><summary>Nel computo le righe di misura sono vuote</summary><div><p>Il campo <b>Testo della riga di misura</b> (passo 3) è vuoto. Scrivi per esempio <code>"Comune" || ' - Comizio ' || "Comizio" || ' - Idrante ' || "Idrante"</code>; se usi direttamente la tabella CONTABILITA con il join, i campi si chiamano <code>"IDRANTI_CUAA_Comune"</code>, <code>"IDRANTI_CUAA_Comizio"</code>, <code>"IDRANTI_CUAA_Idrante"</code>. Il plugin lo propone da solo quando scegli la tabella, e ti avvisa se resta vuoto.</p></div></details>
+<details><summary>“Nessuna riga da esportare”</summary><div><p>Il messaggio dice quante righe sono state escluse dal filtro, quante sono fuori dal periodo e quante non hanno data. Se il filtro usa un campo che non esiste nella tabella, il plugin lo dice con il nome del campo e l'elenco delle colonne disponibili. Per filtrare sullo stato dell'idrante senza averlo nel join: <code>attribute(get_feature('IDRANTI_CUAA', 'UUID', "uuid_esec"), 'Stato_contatore') NOT LIKE 'Stralciato%'</code>.</p></div></details>
+<details><summary>Nel testo compare NULL quando la nota è vuota</summary><div><p>In QGIS, unendo testi con <code>||</code>, un pezzo vuoto rende vuoto tutto. Usa <code>coalesce(' - ' || "Note", '')</code> invece di <code>|| "Note"</code>.</p></div></details>
+<details><summary>Il file finisce in una cartella temporanea</summary><div><p>Nel campo “Salva il computo in” clicca i tre puntini <b>…</b> → <b>Salva in file…</b> e scegli cartella e nome.</p></div></details>
+<details><summary>Il Log segnala “Quantità vuota (messa a 0)”</summary><div><p>Quella riga nella tabella non ha la quantità. Il Log indica elemento, codice e testo: correggila in QGIS ed esporta di nuovo.</p></div></details>
+<details><summary>Il Log segnala “Codice non trovato nel prezzario”</summary><div><p>Il codice della misura non esiste nel prezzario scelto, oppure è scritto diversamente (spazi, punti, maiuscole). Per quel codice vengono usati descrizione e prezzo della tabella delle misure, se ci sono.</p></div></details>
+<details><summary>Il totale del programma di computo è diverso di qualche centesimo da quello del Log</summary><div><p>Il plugin usa gli arrotondamenti dei programmi di computo. Piccole differenze possono venire da impostazioni dei decimali diverse nel tuo programma. Fa fede il totale del programma di computo.</p></div></details>
+<details><summary>La tabella regole dà errori sulle espressioni</summary><div><p>Il CSV è stato caricato con il riconoscimento dei tipi attivo, oppure con il separatore sbagliato. Ricaricalo con separatore punto e virgola e senza riconoscimento dei tipi.</p></div></details>
+<details><summary>Ho il computo in un altro formato, non in .xpwe</summary><div><p>I formati propri dei programmi di computo sono chiusi e non si possono leggere. Apri il computo nel suo programma e salvalo come XPWE (di solito File → Salva con nome).</p></div></details>
+<p style="margin-top:20px;color:var(--tenue);font-size:14px">ComputoXPWE – <a href="https://www.linkedin.com/in/paolo-murru/">Paolo Murru</a> – Licenza GNU GPL v2 o successiva.</p>
+</section>
+</main>
+</div>
+</body>
+</html>

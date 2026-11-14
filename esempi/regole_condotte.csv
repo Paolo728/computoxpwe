@@ -1,0 +1,4 @@
+codice;filtro;quantita;parti_ug;lunghezza;larghezza;hpeso;testo
+"=""codice""";;;1;round($length,2);;;"""via"" || ' - tratto ' || $id || ' - tubazione'"
+CON.01;;;;round($length,2);"""larg_scavo""";"""prof_scavo""";"""via"" || ' - tratto ' || $id || ' - scavo'"
+PAV.01;"""via"" LIKE 'Via%'";;;round($length,2);"""larg_scavo"" + 0.4";;"""via"" || ' - tratto ' || $id || ' - ripristino asfalto'"

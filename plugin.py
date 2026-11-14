@@ -1,0 +1,124 @@
+# -*- coding: utf-8 -*-
+# ComputoXPWE - Copyright (C) 2026 Paolo Murru <murrupaolo.pm@gmail.com>
+# Questo programma e' software libero: puoi ridistribuirlo e/o modificarlo secondo i termini
+# della GNU General Public License, versione 2 o (a tua scelta) successiva.
+import os
+
+from qgis.PyQt.QtCore import QUrl
+from qgis.PyQt.QtGui import QIcon, QDesktopServices
+from qgis.PyQt.QtWidgets import QAction
+from qgis.core import QgsApplication
+
+from .provider import ComputoXPWEProvider
+
+CARTELLA = os.path.dirname(__file__)
+MENU = '&ComputoXPWE'
+
+
+def registra_funzione_modulo():
+    """QGIS cerca la funzione del modulo (che aggiorna il totale delle lavorazioni) tra i nomi
+    della console Python, senza importarla: qui la si rende disponibile, all'avvio del plugin."""
+    try:
+        import __main__
+        from .ui import modulo
+        __main__.computoxpwe_modulo = modulo
+        # contabilita' preparate con la 0.16, che usavano il nome lungo
+        if not hasattr(__main__, 'computoxpwe'):
+            import importlib
+            __main__.computoxpwe = importlib.import_module(__name__.split('.')[0])
+    except Exception:
+        pass
+
+
+class ComputoXPWEPlugin:
+
+    def __init__(self, iface):
+        self.iface = iface
+        self.provider = None
+        self.azioni = []
+        self.toolbar = None
+
+    # -------------------------------------------------------------
+    def initProcessing(self):
+        self.provider = ComputoXPWEProvider()
+        QgsApplication.processingRegistry().addProvider(self.provider)
+
+    def initGui(self):
+        self.initProcessing()
+        registra_funzione_modulo()
+        icona = QIcon(os.path.join(CARTELLA, 'icon.svg'))
+        self.toolbar = self.iface.addToolBar('ComputoXPWE')
+        self.toolbar.setObjectName('ComputoXPWEToolbar')
+
+        def azione(testo, funzione, in_toolbar=True, icon=icona):
+            a = QAction(icon, testo, self.iface.mainWindow())
+            a.triggered.connect(funzione)
+            self.iface.addPluginToMenu(MENU, a)
+            if in_toolbar:
+                self.toolbar.addAction(a)
+            self.azioni.append(a)
+            return a
+
+        azione('Esporta computo (XPWE)...', self.esporta,
+               icon=QIcon(os.path.join(CARTELLA, 'icon_esporta.svg')))
+        azione('Importa computo (XPWE)...', self.importa,
+               icon=QIcon(os.path.join(CARTELLA, 'icon_importa.svg')))
+        azione('Visualizzatore contabilità...', self.visualizza,
+               icon=QIcon(os.path.join(CARTELLA, 'icon_visualizza.svg')))
+        azione('Confronto progetto / contabilità...', self.confronta,
+               icon=QIcon(os.path.join(CARTELLA, 'icon_confronto.svg')))
+        azione('Apri la cartella degli esempi', self.esempi, in_toolbar=False,
+               icon=QgsApplication.getThemeIcon('/mActionFileOpen.svg'))
+        azione('Guida', self.guida, in_toolbar=False,
+               icon=QgsApplication.getThemeIcon('/mActionHelpContents.svg'))
+
+    def unload(self):
+        for a in self.azioni:
+            self.iface.removePluginMenu(MENU, a)
+        self.azioni = []
+        if self.toolbar is not None:
+            self.toolbar.deleteLater()
+            self.toolbar = None
+        if self.provider is not None:
+            QgsApplication.processingRegistry().removeProvider(self.provider)
+            self.provider = None
+
+    # -------------------------------------------------------------
+    def _apri_algoritmo(self, nome):
+        import processing
+        processing.execAlgorithmDialog('computoxpwe:%s' % nome, {})
+
+    def esporta(self):
+        from .ui.dialogo_esporta import DialogoEsporta
+        self.dlg_esporta = DialogoEsporta(self.iface, self.iface.mainWindow())
+        self.dlg_esporta.show()
+
+    def importa(self):
+        from .ui.dialogo_importa import DialogoImporta
+        self.dlg_importa = DialogoImporta(self.iface, self.iface.mainWindow())
+        self.dlg_importa.show()
+
+    def visualizza(self):
+        from .ui.dialogo_visualizza import DialogoVisualizza
+        if getattr(self, 'dlg_visualizza', None) is not None and self.dlg_visualizza.isVisible():
+            self.dlg_visualizza.raise_()
+            self.dlg_visualizza.activateWindow()
+            return
+        self.dlg_visualizza = DialogoVisualizza(self.iface, self.iface.mainWindow())
+        self.dlg_visualizza.show()
+
+    def confronta(self):
+        from .ui.dialogo_visualizza import DialogoVisualizza
+        if getattr(self, 'dlg_confronto', None) is not None and self.dlg_confronto.isVisible():
+            self.dlg_confronto.raise_()
+            self.dlg_confronto.activateWindow()
+            return
+        self.dlg_confronto = DialogoVisualizza(self.iface, self.iface.mainWindow(), modo='confronto')
+        self.dlg_confronto.show()
+
+    def esempi(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.join(CARTELLA, 'esempi')))
+
+    def guida(self):
+        from .ui.comune import apri_guida
+        apri_guida()

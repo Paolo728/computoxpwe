@@ -1,0 +1,54 @@
+[general]
+name=ComputoXPWE
+qgisMinimumVersion=3.22
+description=Bills of quantities and works accounting between QGIS and estimating software (XPWE format) / Computi metrici e contabilita' lavori tra QGIS e i programmi di computo (formato XPWE)
+about=Designed for works accounting done directly on site, on linear infrastructure (canals, pipelines, roads, networks) and point assets (hydrants, manholes, poles). It is meant to be paired with a GIS project of the works, loaded and synchronised in the field with QField, Mergin Maps or QGIS on a tablet: the measurements taken on site, feature by feature, reach the XPWE estimate without being copied by hand.
+    ComputoXPWE connects QGIS with Italian estimating and works-accounting software through the XPWE exchange format (read and written by several estimating programs). Every GIS feature becomes a measurement line: quantities from fields or expressions ($length, $area), dimensions (equal parts x length x width x height/weight), grouping in super-categories / categories / sub-categories, price list from a table, several items per feature through a rules table, progress-payment periods (SAL) by measurement date. It imports XPWE estimates into QGIS and prepares a field-ready accounting table linked by UUID to one or more layers (lines, points, polygons), usable offline in QField or Mergin Maps, with lengths and areas proposed from the map. A viewer shows quantities and amounts by period and group, compares them item by item with the design estimate (progress bars, remaining amounts) and finds the features on the map. Calculations follow the usual estimating-software rounding rules. It brings measurements into the accounting software; it does not replace it.
+    Pensato per la contabilita' lavori fatta direttamente in cantiere, su infrastrutture lineari (canali, condotte, strade, reti) e puntuali (idranti, pozzetti, pali). Va abbinato a un progetto GIS di gestione dell'opera, pensato per essere caricato e sincronizzato in campo con QField, Mergin Maps o QGIS su tablet: le misure prese in cantiere, elemento per elemento, arrivano nel computo XPWE senza essere ricopiate.
+    ComputoXPWE collega QGIS ai programmi di computo e contabilita' lavori tramite il formato di scambio XPWE (letto e scritto da diversi programmi di computo). Ogni elemento GIS diventa una riga di misura; importa i computi XPWE; prepara la contabilita' da fare in campo (QField, Mergin Maps) collegata agli elementi con UUID, su uno o piu' layer; visualizzatore della contabilita' collegato alla mappa, con il confronto voce per voce tra progetto e contabilizzato; SAL per periodo.
+    Autore / Author: <a href='https://www.linkedin.com/in/paolo-murru/'>Paolo Murru</a> (LinkedIn)
+version=1.0
+author=Paolo Murru
+email=murrupaolo.pm@gmail.com
+tracker=https://github.com/Paolo728/computoxpwe/issues
+repository=https://github.com/Paolo728/computoxpwe
+homepage=https://github.com/Paolo728/computoxpwe
+tags=computo metrico, contabilita lavori, XPWE, SAL, bill of quantities, cost estimate, quantity surveying, construction, QField, Mergin Maps, field survey
+category=Vector
+icon=icon.svg
+experimental=True
+deprecated=False
+hasProcessingProvider=yes
+changelog=1.0 Versione di prova pubblica (sperimentale): testi neutrali sul formato XPWE, collegamento all'autore nelle finestre e nella descrizione, repository GitHub, guida aggiornata
+    0.16.1 Corretto l'avviso "funzione init di python non trovata" all'apertura degli elementi: il plugin registra la funzione all'avvio di QGIS
+    0.16 Quarto pulsante Confronto progetto / contabilita (finestra dedicata, il visualizzatore torna solo contabilita); totale dell'elemento nella scheda Contabilita in basso a destra, aggiornato subito in QGIS quando salvi una lavorazione; il plugin non cambia piu le impostazioni delle altre schede del modulo (QGIS le perdeva quando si modificava il modulo da codice)
+    0.15.1 Modulo dell'elemento: una sola scheda Contabilita anche preparando piu volte (le altre schede non vengono toccate), totale delle lavorazioni scritto in basso a destra, descrizione della voce su piu righe; guida con un aspetto piu sobrio
+    0.15 Visualizzatore: nuova scheda Confronto con il progetto (quantita e importi di progetto e contabilizzati, barre di avanzamento, residuo, voci oltre o fuori progetto, per voce o per gruppo, Trova sulla mappa, CSV)
+    0.14.1 Totale lavorazioni (euro) su ogni elemento (campo calcolato, anche nella tabella attributi) e importo di ogni riga nel modulo della contabilita; voce di tariffa di nuovo a menu a tendina (prima era una casella di testo con suggerimenti: se non si sceglieva il suggerimento la voce restava vuota, e con lei descrizione, unita di misura e prezzo)
+    0.14 Modulo della contabilita in tre riquadri (Voce, Misure, Data e note); quantita calcolata dalle dimensioni; descrizione, unita di misura e prezzo di sola lettura; UUID nascosto; sezione Contabilita aggiunta anche ai moduli personalizzati
+    0.13.2 Testi piu prudenti: sezione "Cosa fa e cosa non fa", arrotondamenti e compatibilita descritti per quello che e stato verificato
+    0.13.1 Descrizione dello scopo: contabilita in cantiere su infrastrutture lineari e puntuali, con progetto GIS sincronizzato in campo
+    0.13 Nuovo nome ComputoXPWE (prima XPWEforQGIS): testi aperti a tutti i programmi che usano il formato XPWE; le impostazioni salvate con il vecchio nome restano valide
+    0.12 Contabilita su piu layer (linee, punti, poligoni) in un solo SAL; lunghezza o superficie proposta dalla mappa; visualizzatore multi-layer; guida per il lavoro in campo con QField e Mergin Maps
+    0.11.2 Il GeoPackage esistente non viene mai cancellato; CONTABILITA e PREZZIARIO esistenti protetti
+    0.11.1 Testo della riga generico per qualsiasi layer
+    0.11 Contabilita snella sul modello usato in campo: PREZZIARIO (Tariffa, Descrizione, Um, Prezzo), CONTABILITA con dimensioni e data, pochi campi in join, colonne in piu a scelta
+    0.10 Prepara la contabilita: tabella CONTABILITA dal computo, collegata al layer con UUID, menu delle voci, dimensioni, date, note, categorie, profili pronti
+    0.9.6 Avvisi con il filtro per ritrovare la riga ($id)
+    0.9.5 Le espressioni accettano anche gli alias dei campi
+    0.9.4 Prezzi: tabella misure scelta come prezzario gestita in automatico, prezzario proposto da solo, avviso per totale zero
+    0.9.3 Messaggi chiari quando non ci sono righe da esportare; controllo dei campi inesistenti nelle espressioni
+    0.9.2 Righe miste con e senza dimensioni, note in fondo al testo, dimensioni riconosciute in automatico
+    0.9.1 Esportazione: codici da menu a tendina esportati come testo (CBSC.01), campi proposti in automatico anche dai join, avvisi su righe senza testo e codici numerici
+    0.9 Visualizzatore contabilita: periodo, raggruppamenti, ricerca, importi, trova sulla mappa e selezione dalla mappa, riepilogo CSV
+    0.8.2 Menu semplificato: solo le finestre del plugin
+    0.8.1 Scelta se riportare o no la data nel campo data della misura
+    0.8 Anteprima del computo prima di salvare e prima di importare; firma dell'autore
+    0.7 Nuove finestre dedicate: esportazione a passi con anteprima e profili di lavoro, importazione in GeoPackage
+    0.6.3 Guida completa in italiano (menu Guida e pulsante Aiuto)
+    0.6.2 Nuova icona (badge XPWE) e icone distinte per esporta / importa
+    0.6.1 Autore e copyright
+    0.6 Primo pacchetto plugin: barra strumenti, menu, provider Processing
+    0.5 Tabella regole (piu' voci per elemento), formule nelle dimensioni, arrotondamenti come nei programmi di computo
+    0.4 Importazione XPWE
+    0.3 SAL / periodi, scelta cartella, apertura automatica
