@@ -88,9 +88,11 @@ class DialogoVisualizza(QDialog):
         self.pannello_contabilita = self._pannello_risultati()
         self.confronto = PannelloConfronto(self)
         if confronto:
+            self.pannello_contabilita.setParent(self)   # nascosto, ma muore con la finestra
             self.pannello_contabilita.hide()      # serve solo per i calcoli
             sp.addWidget(self.confronto)
         else:
+            self.confronto.setParent(self)        # nascosto, ma muore con la finestra
             self.confronto.hide()
             sp.addWidget(self.pannello_contabilita)
         sp.setStretchFactor(1, 1)

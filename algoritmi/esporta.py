@@ -124,6 +124,18 @@ def _data(v):
     raise ValueError(t)
 
 
+def _versione_plugin():
+    """Versione del plugin, letta da metadata.txt (scritta nel file come programma di origine)."""
+    import configparser
+    try:
+        c = configparser.ConfigParser(interpolation=None)
+        c.read(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'metadata.txt'),
+               encoding='utf-8')
+        return _e(c.get('general', 'version', fallback='1.0'))
+    except (configparser.Error, OSError):
+        return '1.0'
+
+
 def crea_xpwe(misure, prezzi=None, oggetto='', unisci=True, scrivi_data=True):
     """
     misure: lista di dict con chiavi
@@ -159,7 +171,8 @@ def crea_xpwe(misure, prezzi=None, oggetto='', unisci=True, scrivi_data=True):
     w('<?mso-application progid="PriMus.Document.XPWE"?><PweDocumento>')
     w('<CopyRight>Copyright ACCA software S.p.A.</CopyRight>')
     w('<TipoDocumento>1</TipoDocumento><TipoFormato>XMLPwe</TipoFormato><Versione>5.04</Versione>'
-      '<SourceVersione>0.5</SourceVersione><SourceNome>ComputoXPWE</SourceNome><FileNameDocumento/>')
+      '<SourceVersione>%s</SourceVersione><SourceNome>ComputoXPWE</SourceNome><FileNameDocumento/>'
+      % _versione_plugin())
     w('<PweDatiGenerali>')
     w('<PweDGProgetto><PweDGDatiGenerali><PercPrezzi>0</PercPrezzi><Comune/><Provincia/>'
       '<Oggetto>%s</Oggetto><Committente/><Impresa/><ParteOpera/>'

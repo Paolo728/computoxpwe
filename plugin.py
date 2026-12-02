@@ -60,6 +60,7 @@ class ComputoXPWEPlugin:
         self.totali = AggiornaTotali()
         self._pulisci = togli_funzione_dai_progetti
         QgsProject.instance().readProject.connect(self._progetto_aperto)
+        QgsProject.instance().removeAll.connect(self._chiudi_finestre)
         QgsProject.instance().relationManager().changed.connect(self.totali.collega)
         self._progetto_aperto()
         icona = QIcon(os.path.join(CARTELLA, 'icon.svg'))
@@ -89,6 +90,7 @@ class ComputoXPWEPlugin:
                icon=QgsApplication.getThemeIcon('/mActionHelpContents.svg'))
 
     def unload(self):
+        self._chiudi_finestre()
         for a in self.azioni:
             self.iface.removePluginMenu(MENU, a)
         self.azioni = []
@@ -100,6 +102,7 @@ class ComputoXPWEPlugin:
             self.provider = None
         from qgis.core import QgsProject
         for sig, slot in ((QgsProject.instance().readProject, self._progetto_aperto),
+                          (QgsProject.instance().removeAll, self._chiudi_finestre),
                           (QgsProject.instance().relationManager().changed,
                            getattr(getattr(self, 'totali', None), 'collega', None))):
             try:
@@ -122,6 +125,60 @@ class ComputoXPWEPlugin:
             from .algoritmi.compat import AVVISO
             QgsMessageLog.logMessage('Pulizia dei moduli non riuscita: %s' % err, 'ComputoXPWE', AVVISO)
 
+    # ------------------------------------------------------------- finestre
+    FINESTRE = ('dlg_esporta', 'dlg_importa', 'dlg_visualizza', 'dlg_confronto')
+
+    def _viva(self, nome):
+        """La finestra se esiste ancora, altrimenti None."""
+        from qgis.PyQt import sip
+        d = getattr(self, nome, None)
+        if d is not None and sip.isdeleted(d):
+            d = None
+            setattr(self, nome, None)
+        return d
+
+    def _porta_avanti(self, nome):
+        """Se la finestra e' gia' aperta la porta davanti invece di aprirne un'altra."""
+        d = self._viva(nome)
+        if d is not None and d.isVisible():
+            d.raise_()
+            d.activateWindow()
+            return True
+        if d is not None:                  # chiusa ma non ancora distrutta
+            self._distruggi(d)
+            setattr(self, nome, None)
+        return False
+
+    @staticmethod
+    def _prepara(d):
+        """Alla chiusura la finestra viene distrutta davvero: una finestra nascosta continuerebbe
+        ad ascoltare i layer del progetto e potrebbe far chiudere QGIS di colpo all'uscita."""
+        from qgis.PyQt.QtCore import Qt
+        d.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        d.finished.connect(d.deleteLater)
+        return d
+
+    @staticmethod
+    def _distruggi(d):
+        from qgis.PyQt.QtWidgets import QWidget
+        try:
+            for w in d.findChildren(QWidget):
+                w.blockSignals(True)       # le caselle dei layer non avvisano piu' nessuno
+            d.blockSignals(True)
+            d.hide()
+            d.deleteLater()
+        except RuntimeError:
+            pass
+
+    def _chiudi_finestre(self, *_):
+        """QGIS sta togliendo tutti i layer (chiusura o apertura di un altro progetto): le finestre
+        del plugin si staccano e si chiudono prima, cosi' non reagiscono a layer che spariscono."""
+        for nome in self.FINESTRE:
+            d = self._viva(nome)
+            if d is not None:
+                self._distruggi(d)
+            setattr(self, nome, None)
+
     # -------------------------------------------------------------
     def _apri_algoritmo(self, nome):
         import processing
@@ -129,30 +186,31 @@ class ComputoXPWEPlugin:
 
     def esporta(self):
         from .ui.dialogo_esporta import DialogoEsporta
-        self.dlg_esporta = DialogoEsporta(self.iface, self.iface.mainWindow())
+        if self._porta_avanti('dlg_esporta'):
+            return
+        self.dlg_esporta = self._prepara(DialogoEsporta(self.iface, self.iface.mainWindow()))
         self.dlg_esporta.show()
 
     def importa(self):
         from .ui.dialogo_importa import DialogoImporta
-        self.dlg_importa = DialogoImporta(self.iface, self.iface.mainWindow())
+        if self._porta_avanti('dlg_importa'):
+            return
+        self.dlg_importa = self._prepara(DialogoImporta(self.iface, self.iface.mainWindow()))
         self.dlg_importa.show()
 
     def visualizza(self):
         from .ui.dialogo_visualizza import DialogoVisualizza
-        if getattr(self, 'dlg_visualizza', None) is not None and self.dlg_visualizza.isVisible():
-            self.dlg_visualizza.raise_()
-            self.dlg_visualizza.activateWindow()
+        if self._porta_avanti('dlg_visualizza'):
             return
-        self.dlg_visualizza = DialogoVisualizza(self.iface, self.iface.mainWindow())
+        self.dlg_visualizza = self._prepara(DialogoVisualizza(self.iface, self.iface.mainWindow()))
         self.dlg_visualizza.show()
 
     def confronta(self):
         from .ui.dialogo_visualizza import DialogoVisualizza
-        if getattr(self, 'dlg_confronto', None) is not None and self.dlg_confronto.isVisible():
-            self.dlg_confronto.raise_()
-            self.dlg_confronto.activateWindow()
+        if self._porta_avanti('dlg_confronto'):
             return
-        self.dlg_confronto = DialogoVisualizza(self.iface, self.iface.mainWindow(), modo='confronto')
+        self.dlg_confronto = self._prepara(DialogoVisualizza(self.iface, self.iface.mainWindow(),
+                                                             modo='confronto'))
         self.dlg_confronto.show()
 
     def esempi(self):
