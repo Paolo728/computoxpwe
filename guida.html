@@ -98,17 +98,16 @@ details>div{padding:0 0 12px}
 <main>
 <header class="apertura">
   <h1>Guida a ComputoXPWE</h1>
-  <p class="firma">di <a href="https://www.linkedin.com/in/paolo-murru/">Paolo Murru</a> – versione 1.0.5, dicembre 2026</p>
+  <p class="firma">di <a href="https://www.linkedin.com/in/paolo-murru/">Paolo Murru</a> – versione 1.1, dicembre 2026</p>
   <p>Dai dati di QGIS al computo metrico, e ritorno, con il formato di scambio XPWE (usato da diversi programmi di computo e contabilità lavori). Questa guida spiega cosa fa ogni strumento, cosa mettere in ogni campo e perché.</p>
-  <p class="scopo">Il plugin è pensato per la contabilità lavori fatta direttamente in cantiere, su infrastrutture lineari (canali, condotte, strade, reti) e puntuali (idranti, pozzetti, pali). Va abbinato a un progetto GIS di gestione dell'opera, pensato per essere caricato e sincronizzato in campo con QField, Mergin Maps o QGIS su tablet: le misure prese in cantiere, elemento per elemento, arrivano nel computo XPWE senza essere ricopiate.</p>
 </header>
 
 <!-- 1 -->
 <section id="cosa">
 <h2><span class="n">1</span>Cosa fa il plugin</h2>
 <h3>Per cosa è pensato</h3>
-<p>ComputoXPWE è pensato per la <b>contabilità lavori fatta direttamente in cantiere</b>, su <b>infrastrutture lineari</b> (canali, condotte, strade, reti) e <b>puntuali</b> (idranti, pozzetti, pali, manufatti).</p>
-<p>Per questo va <b>abbinato a un progetto GIS di gestione dell'opera</b>, in cui ogni elemento (un tratto, un punto, un'area) è un oggetto sulla mappa. Il progetto è pensato per essere <b>caricato e sincronizzato in campo</b> con <b>QField</b>, <b>Mergin Maps</b> o <b>QGIS su un tablet</b>: chi è in cantiere tocca l'elemento e registra le lavorazioni eseguite con le loro misure; in ufficio quelle misure, elemento per elemento, arrivano nel computo XPWE <b>senza essere ricopiate</b>. Il capitolo 12 spiega come impostare il lavoro.</p>
+<p>ComputoXPWE serve per la contabilità lavori fatta in cantiere, su opere lineari (canali, condotte, strade, reti) e puntuali (idranti, pozzetti, pali, manufatti).</p>
+<p>Si usa insieme a un progetto GIS dell'opera, in cui ogni tratto, punto o area è un elemento sulla mappa. Il progetto si carica sul tablet con QField, Mergin Maps o QGIS: in cantiere si tocca l'elemento e si registrano le lavorazioni con le loro misure; in ufficio quelle misure arrivano nel computo XPWE senza ricopiarle. Il capitolo 12 spiega come impostare il lavoro.</p>
 <h3>Cosa fa e cosa non fa</h3>
 <div class="tab"><table><tr><td><b>Cosa fa</b></td><td>Porta in QGIS il computo di progetto, prepara la tabella per registrare in campo le lavorazioni eseguite su ogni elemento, e trasforma quelle misure in un computo XPWE organizzato, da aprire nel programma di computo e contabilità.</td></tr><tr><td><b>Cosa non fa</b></td><td>Non sostituisce il programma di contabilità: libretto delle misure, registro di contabilità, stati di avanzamento firmati e responsabilità del direttore dei lavori restano nel programma di contabilità e nelle procedure previste. ComputoXPWE porta le misure, non tiene la contabilità ufficiale.</td></tr><tr><td><b>Arrotondamenti</b></td><td>Segue le regole di arrotondamento dei programmi di computo (dimensioni, righe, arrotondamento commerciale). Nelle prove il totale è risultato uguale a quello del programma di computo; su voci con quantità con molti decimali (es. pesi in kg) si possono avere differenze di pochi centesimi. Fa fede il totale del programma di computo.</td></tr><tr><td><b>Compatibilità</b></td><td>Collaudato con computi XPWE salvati da un programma di computo commerciale. Altri programmi dichiarano di leggere o scrivere XPWE: con un programma nuovo fai una prova prima di usarlo in un lavoro.</td></tr><tr><td><b>Segnalazioni</b></td><td>Segnalazioni e suggerimenti sono benvenuti.</td></tr><tr><td><b>Prerequisiti</b></td><td>Serve un progetto GIS dell'opera fatto bene (elementi disegnati e divisi come verranno contabilizzati) e un minimo di pratica con QGIS.</td></tr></table></div>
 <h3>I quattro strumenti</h3>
@@ -156,14 +155,16 @@ details>div{padding:0 0 12px}
 <tr><td>Più voci per elemento, sempre le stesse regole</td><td>Il layer + una <b>tabella regole</b> (capitolo 5).</td><td>Ogni tratto: tubo + scavo + ripristino.</td></tr>
 <tr><td>Più voci per elemento, diverse caso per caso</td><td>Una <b>tabella delle lavorazioni</b>, con una riga per ogni voce eseguita e un campo che la collega all'elemento.</td><td>Idranti: tabella CONTABILITA, una riga per ogni voce su ogni idrante.</td></tr>
 </table></div>
-<p>Se le informazioni stanno in due tabelle (per esempio lavorazioni e idranti), si uniscono prima con un <b>join</b> o con un <b>layer virtuale</b>: vedi l'esempio al capitolo 11.</p>
+<p>Se le informazioni stanno in due tabelle (per esempio lavorazioni e idranti), si uniscono prima con un <b>join</b> o con un <b>layer virtuale</b>: vedi l'esempio al capitolo 14.</p>
 <div class="nota"><strong>Il prezzario</strong>Descrizioni, unità di misura e prezzi possono stare nella stessa tabella delle misure, oppure in una tabella prezzario separata (CSV, Excel o layer) con codice, descrizione, unità di misura, prezzo e, se vuoi, capitolo. Il prezzario separato è più comodo e si riusa.</div>
 </section>
 
 <!-- 4 -->
 <section id="esportare">
 <h2><span class="n">4</span>Esportare il computo, campo per campo</h2>
-<p>Clicca l'icona con la <b>freccia arancione</b>: si apre la finestra di esportazione, divisa in <b>sei passi</b> elencati a sinistra (Dati, Voci e quantità, Raggruppamenti e testo, Prezzi, SAL e periodo, Salva ed esegui). Passa da un passo all'altro con <b>Avanti</b> o cliccando sul passo; quando hai compilato quello che serve, premi <b>Anteprima e salva…</b>: si apre l'<b>anteprima</b> del computo così come apparirà nel programma di computo (gruppi, voci, righe di misura, totali per gruppo ed elenco prezzi, con una casella di ricerca). Se va bene premi <b>Salva il computo</b>, altrimenti <b>Torna indietro</b> e correggi: finché non confermi non viene salvato nessun file. Se manca qualcosa, la finestra ti dice quale passo completare. Nel passo 3 l'<b>anteprima</b> ti mostra gruppi e testo calcolati sul primo elemento. La tabella seguente spiega ogni campo. Ogni campo accetta il nome di una colonna oppure un'espressione di QGIS, che si scrive con il pulsante <b>ε</b> accanto al campo. I campi non obbligatori si possono lasciare vuoti.</p>
+<p>Clicca l'icona con la <b>freccia arancione</b>: si apre la finestra di esportazione, divisa in <b>sei passi</b> elencati a sinistra (Dati, Voci e quantità, Raggruppamenti e testo, Prezzi, SAL e periodo, Salva ed esegui). Si passa da un passo all'altro con <b>Avanti</b> o cliccando sul passo. Se manca qualcosa, la finestra dice quale passo completare.</p>
+<p>Quando hai compilato quello che serve, premi <b>Anteprima e salva…</b>: vedi il computo come apparirà nel programma di computo, con gruppi, voci, righe di misura, totali ed elenco prezzi. Se va bene premi <b>Salva il computo</b>, altrimenti <b>Torna indietro</b> e correggi. Finché non confermi non viene salvato nessun file.</p>
+<p>Ogni campo accetta il nome di una colonna oppure un'espressione di QGIS, che si scrive con il pulsante <b>ε</b> accanto al campo; i campi non obbligatori si possono lasciare vuoti. Nel passo 3 un'anteprima mostra gruppi e testo calcolati sul primo elemento. La tabella spiega i campi uno per uno.</p>
 <div class="tab"><table>
 <tr><th>Campo</th><th>Cosa mettere</th><th>Esempio</th></tr>
 <tr><td><b>Tabella / layer delle misure</b></td><td>La tabella in cui ogni riga è una misura.</td><td><code>contabilita_dettaglio</code></td></tr>
@@ -252,7 +253,7 @@ details>div{padding:0 0 12px}
   <li>Nel programma di computo salva il computo in formato <b>XPWE</b> (di solito <b>File → Salva con nome</b>, tipo file XPWE).</li>
   <li>In QGIS clicca l'icona con la <b>freccia blu</b>.</li>
   <li>Scegli il file .xpwe.</li>
-  <li>Scegli dove metterle: in un <b>GeoPackage</b> (consigliato, restano salvate; il nome viene proposto da solo) oppure come tabelle <b>temporanee</b>.</li>
+  <li>Scegli dove salvare le tabelle: in un <b>GeoPackage</b> (consigliato, restano salvate; il nome viene proposto da solo) oppure come tabelle <b>temporanee</b>.</li>
   <li>Premi <b>Anteprima e importa…</b>: vedi il computo con totale, gruppi, voci e righe prima di importarlo. Controlla che il <b>totale</b> sia uguale a quello del programma di computo, poi premi <b>Importa in QGIS</b>. Le tre tabelle compaiono nel pannello Layer, in un gruppo con il nome del computo.</li>
 </ol>
 <div class="nota"><strong>Le tabelle temporanee spariscono alla chiusura di QGIS</strong>Le riconosci dall'icona accanto al nome. Per tenerle: tasto destro → <b>Rendi permanente</b>.</div>
@@ -334,7 +335,7 @@ details>div{padding:0 0 12px}
 <!-- visualizzatore -->
 <section id="visualizzatore">
 <h2><span class="n">10</span>Visualizzatore contabilità</h2>
-<p>Il terzo pulsante, con la <b>lente verde</b>, apre il visualizzatore: mostra la contabilità <b>direttamente in QGIS</b>, senza creare file. Serve a rispondere in un attimo a domande come “quanto abbiamo fatto questo mese?”, “a che punto è l'azienda Rossi?”, “dove abbiamo messo le flange DN100?”.</p>
+<p>Il terzo pulsante, con la <b>lente verde</b>, apre il visualizzatore: mostra la contabilità <b>direttamente in QGIS</b>, senza creare file. Serve per rispondere a domande come “quanto abbiamo fatto questo mese?”, “a che punto è l'azienda Rossi?”, “dove abbiamo messo le flange DN100?”.</p>
 <h3>La prima volta: scheda “Origine dei dati”</h3>
 <p>Il visualizzatore riconosce da solo la tabella di contabilità e i suoi campi: codice (anche se è un menu a tendina verso il prezzario), quantità, prezzo, descrizione, unità di misura, data, e il collegamento al layer degli elementi tramite la relazione del progetto o un campo UUID. Controlla che sia tutto giusto:</p>
 <div class="tab"><table>
@@ -391,7 +392,7 @@ details>div{padding:0 0 12px}
 <!-- campo -->
 <section id="campo">
 <h2><span class="n">12</span>Lavorare in campo con QField o Mergin Maps</h2>
-<p>Il punto di forza del metodo è <b>contabilizzare in campo</b> e ritrovare le misure nel programma di computo senza ricopiarle. Il plugin serve solo in ufficio; in campo si usa QField o Mergin Maps sul tablet o sul telefono.</p>
+<p>L'idea è registrare le misure in campo e ritrovarle nel programma di computo senza ricopiarle. Il plugin si usa solo in ufficio; in campo si usa QField o Mergin Maps sul tablet o sul telefono.</p>
 <ol class="passi">
   <li><b>In ufficio, prima</b>: prepara i layer degli elementi, importa il computo con “Prepara anche la contabilità”, salva il progetto.</li>
   <li><b>Sincronizza</b> il progetto con QFieldCloud / QFieldSync oppure con Mergin Maps. Tutto deve stare in <b>GeoPackage</b> nella cartella del progetto: layer degli elementi, CONTABILITA e PREZZIARIO.</li>
@@ -455,9 +456,9 @@ WHERE i.Stato_contatore NOT LIKE 'Stralciato%'</div>
 <!-- 12 -->
 <section id="problemi">
 <h2><span class="n">15</span>Problemi frequenti</h2>
-<details><summary>All'apertura di un elemento QGIS chiede di abilitare le macro Python, o dice che “la funzione init di python … non è stata trovata”</summary><div><p>Succedeva con i progetti preparati con le versioni dalla 0.16 alla 1.0.3, che mettevano nel modulo una funzione Python. Dalla 1.0.4 non serve più: quando apri il progetto il plugin la toglie da solo (salva il progetto per renderlo definitivo) e il totale delle lavorazioni si aggiorna lo stesso. Se la domanda compare ancora, rispondi <b>No</b> e controlla di avere installato l'ultima versione del plugin.</p></div></details>
+<details><summary>All'apertura di un elemento QGIS chiede di abilitare le macro Python, o dice che “la funzione init di python … non è stata trovata”</summary><div><p>Può succedere con i progetti preparati con le versioni di prova del plugin, che mettevano nel modulo una funzione Python. Ora non serve più: quando apri il progetto il plugin la toglie da solo (salva il progetto per renderlo definitivo) e il totale delle lavorazioni si aggiorna lo stesso. Se la domanda compare ancora, rispondi <b>No</b> e controlla di avere installato l'ultima versione del plugin.</p></div></details>
 <details><summary>Nel menu “Codice tariffa” non trovo il campo del codice</summary><div><p>Nel primo campo, “Tabella / layer delle misure”, hai scelto il layer sbagliato. Per esempio il layer dei punti, che non ha il codice, invece della tabella delle lavorazioni.</p></div></details>
-<details><summary>Nel computo i codici sono numeri (1, 19…) invece di CBSC.01</summary><div><p>Nella tabella delle lavorazioni il codice è salvato come numero e QGIS mostra il testo solo a video, con un widget “Relazione valore”. Dalla versione 0.9.1 il plugin se ne accorge e esporta da solo il codice mostrato (CBSC.01). Se serve, puoi scriverlo tu come <code>represent_value("id_tariffa")</code>.</p></div></details>
+<details><summary>Nel computo i codici sono numeri (1, 19…) invece di CBSC.01</summary><div><p>Nella tabella delle lavorazioni il codice è salvato come numero e QGIS mostra il testo solo a video, con un widget “Relazione valore”. Il plugin se ne accorge ed esporta da solo il codice mostrato (CBSC.01). Se serve, puoi scriverlo tu come <code>represent_value("id_tariffa")</code>.</p></div></details>
 <details><summary>Nel computo le righe di misura sono vuote</summary><div><p>Il campo <b>Testo della riga di misura</b> (passo 3) è vuoto. Scrivi per esempio <code>"Comune" || ' - Comizio ' || "Comizio" || ' - Idrante ' || "Idrante"</code>; se usi direttamente la tabella CONTABILITA con il join, i campi si chiamano <code>"IDRANTI_CUAA_Comune"</code>, <code>"IDRANTI_CUAA_Comizio"</code>, <code>"IDRANTI_CUAA_Idrante"</code>. Il plugin lo propone da solo quando scegli la tabella, e ti avvisa se resta vuoto.</p></div></details>
 <details><summary>“Nessuna riga da esportare”</summary><div><p>Il messaggio dice quante righe sono state escluse dal filtro, quante sono fuori dal periodo e quante non hanno data. Se il filtro usa un campo che non esiste nella tabella, il plugin lo dice con il nome del campo e l'elenco delle colonne disponibili. Per filtrare sullo stato dell'idrante senza averlo nel join: <code>attribute(get_feature('IDRANTI_CUAA', 'UUID', "uuid_esec"), 'Stato_contatore') NOT LIKE 'Stralciato%'</code>.</p></div></details>
 <details><summary>Nel testo compare NULL quando la nota è vuota</summary><div><p>In QGIS, unendo testi con <code>||</code>, un pezzo vuoto rende vuoto tutto. Usa <code>coalesce(' - ' || "Note", '')</code> invece di <code>|| "Note"</code>.</p></div></details>
